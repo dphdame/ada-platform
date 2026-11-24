@@ -287,6 +287,7 @@ def main():
         )
 
     st.markdown('<div style="border-bottom: 2px solid #1B2A4A; margin: 12px 0 18px 0;"></div>', unsafe_allow_html=True)
+    build_results_slot = st.container()
 
     # Quiet 1-line Ledger for Automatic Code Fixes (Bucket 2)
     auto_items: list[str] = []
@@ -494,41 +495,54 @@ def main():
             pdf_qa_report=pdf_qa_report,
         )
 
-        d1, d2, d3 = st.columns(3)
-        with d1:
-            with open(out_docx_path, "rb") as f:
-                st.download_button(
-                    label=f"Download Accessible Word ({out_docx_name})",
-                    data=f.read(),
-                    file_name=out_docx_name,
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    type="primary",
-                    disabled=not gate["passed"],
-                )
-        with d2:
-            with open(out_pdf_path, "rb") as f:
-                st.download_button(
-                    label=f"Download Tagged PDF/UA-1 ({out_pdf_name})",
-                    data=f.read(),
-                    file_name=out_pdf_name,
-                    mime="application/pdf",
-                    type="primary",
-                    disabled=not gate["passed"],
-                )
-        with d3:
-            combined_audit = {
-                "deliverable_gate": gate,
-                "word_remediation_stats": stats,
-                "word_remaining_issues": post_scan.total_issues,
-                "screen_reader_verification": verification.summary(),
-                "pdf_qa_audit": pdf_qa_report,
-            }
-            st.download_button(
-                label="Download QA Audit Receipt (.json)",
-                data=json.dumps(combined_audit, indent=2),
-                file_name=f"{base_stem}_ADA_Audit.json",
-                mime="application/json",
+        with build_results_slot:
+            gate_color = "#0B5F5A" if gate["passed"] else "#7A321E"
+            st.markdown(
+                f'<div style="padding:10px 0 12px 0;font-size:13.5px;color:{gate_color};font-weight:700;">'
+                f'{gate["status_label"]} \u00b7 Word remaining issues: {post_scan.total_issues} \u00b7 '
+                f'Screen-reader verifier: {verification.summary()} \u00b7 '
+                f'PDF/UA 16-check gate: {"ALL PASSED" if gate["passed"] else "CHECK LOG"}</div>',
+                unsafe_allow_html=True,
             )
+            d1, d2, d3 = st.columns(3)
+            with d1:
+                with open(out_docx_path, "rb") as f:
+                    st.download_button(
+                        label=f"Download Accessible Word ({out_docx_name})",
+                        data=f.read(),
+                        file_name=out_docx_name,
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        type="primary",
+                        disabled=not gate["passed"],
+                        use_container_width=True,
+                    )
+            with d2:
+                with open(out_pdf_path, "rb") as f:
+                    st.download_button(
+                        label=f"Download Tagged PDF/UA-1 ({out_pdf_name})",
+                        data=f.read(),
+                        file_name=out_pdf_name,
+                        mime="application/pdf",
+                        type="primary",
+                        disabled=not gate["passed"],
+                        use_container_width=True,
+                    )
+            with d3:
+                combined_audit = {
+                    "deliverable_gate": gate,
+                    "word_remediation_stats": stats,
+                    "word_remaining_issues": post_scan.total_issues,
+                    "screen_reader_verification": verification.summary(),
+                    "pdf_qa_audit": pdf_qa_report,
+                }
+                st.download_button(
+                    label="Download QA Audit Receipt (.json)",
+                    data=json.dumps(combined_audit, indent=2),
+                    file_name=f"{base_stem}_ADA_Audit.json",
+                    mime="application/json",
+                    use_container_width=True,
+                )
+            st.markdown('<div style="border-bottom: 1px solid #E2E8F0; margin: 14px 0 18px 0;"></div>', unsafe_allow_html=True)
 
 
 if __name__ == "__main__":

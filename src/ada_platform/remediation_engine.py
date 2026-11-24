@@ -1179,6 +1179,8 @@ def apply_interactive_remediation(
                 r_trPr.append(OxmlElement("w:cantSplit"))
 
             for cell in row.cells:
+                if not cell.text.strip():
+                    cell.text = "NA"
                 for p in cell.paragraphs:
                     for r in p.runs:
                         if r.text and '"very well"' in r.text:
