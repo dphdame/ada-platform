@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ADA Document &amp; HTML Compliance Workbench (Zero-Install Browser Edition)</title>
+  <title>ADA Document &amp; HTML Pre-Flight Workbench (Zero-Install Browser Edition)</title>
   <style>
     :root {
       --ui-surface:       #FFFFFF;
@@ -345,14 +345,14 @@
   <main id="main-content">
     <header class="ed-masthead">
       <div>
-        <div class="ed-eyebrow" id="masthead-eyebrow">ADA DOCUMENT &amp; HTML WORKBENCH · LOCAL BROWSER ENGINE (ZERO SERVER / ZERO PYTHON)</div>
+        <div class="ed-eyebrow" id="masthead-eyebrow">ADA DOCUMENT &amp; HTML PRE-FLIGHT WORKBENCH · LOCAL BROWSER ENGINE (ZERO SERVER)</div>
         <h1 class="ed-title" id="doc-title-heading">draft_brief.docx (Sample Demonstration File)</h1>
       </div>
       <div class="ed-masthead-right">
         <span>Surface: <strong style="color: var(--ui-navy);" id="surface-label">Word (.docx)</strong></span>
         <span style="color: var(--ui-ink-muted);">|</span>
-        <span style="color: var(--ui-teal-verified); font-weight: 700;" id="gate-status-label">10 of 10 Checks Passing</span>
-        <button type="button" class="ed-btn-secondary" id="btn-download-json" onclick="downloadAuditReceipt()">Audit Log (.json)</button>
+        <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">7 of 10 Pre-Flight Checks Verified</span>
+        <button type="button" class="ed-btn-secondary" id="btn-download-json" onclick="downloadAuditReceipt()">Pre-Flight Log (.json)</button>
         <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile()">Download Remediated .DOCX &rarr;</button>
       </div>
     </header>
@@ -371,10 +371,10 @@
     <section class="ed-ledger-block" aria-label="Automated mechanical fixes">
       <div class="ed-ledger-top">
         <div>
-          <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Mechanical switches enabled for export:</strong>
+          <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Bucket 2 mechanical switches enabled for export:</strong>
           <span>(Uncheck any rule below if you do not want it applied on download)</span>
         </div>
-        <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">View full 10-check audit &amp; screen-reader transcript &darr;</button>
+        <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">View 10-check pre-flight breakdown &amp; screen-reader transcript &darr;</button>
       </div>
       <div class="ed-mech-toggles">
         <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; renderWorkbench();"> Sync Document Title to Heading 1</label>
@@ -384,15 +384,15 @@
       </div>
     </section>
 
-    <section class="ed-batch-bar" aria-label="Batch actions for images and suggested fixes">
+    <section class="ed-batch-bar" aria-label="Batch staging for images and suggested drafts">
       <div class="ed-batch-left">
         <label class="ed-batch-check">
-          <input type="checkbox" id="batch-all-decorative" onchange="toggleAllImagesDecorative(this.checked)">
-          <span>Mark ALL images as purely decorative (<code>descr=""</code> + screen-reader skip; unchecking restores prior descriptions)</span>
+          <input type="checkbox" id="batch-all-decorative" onchange="stageAllImagesCandidateDecorative(this.checked)">
+          <span>Stage all images as candidate decorative (<code>descr=""</code>; requires per-image author confirmation below, and unchecking restores prior descriptions)</span>
         </label>
       </div>
-      <div>
-        <button type="button" class="ed-btn-secondary" onclick="applyAllSuggestedFixes()">&#10003; Apply All Suggested Fixes</button>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <button type="button" class="ed-btn-secondary" onclick="prefillAllSuggestedDrafts()">Pre-Fill Suggested Drafts (Requires Row Sign-Off)</button>
       </div>
     </section>
 
@@ -400,12 +400,15 @@
 
     <section class="ed-drawer" id="audit-drawer" aria-label="Screen-reader transcript and metadata overrides">
       <div style="display: flex; justify-content: space-between; align-items: baseline;">
-        <h2 style="font-family: Georgia, serif; font-size: 19px; color: var(--ui-navy);">10-Category Check Breakdown, Metadata &amp; Screen-Reader Transcript</h2>
+        <h2 style="font-family: Georgia, serif; font-size: 19px; color: var(--ui-navy);">10-Category Pre-Flight Check Breakdown, Scope &amp; Screen-Reader Transcript</h2>
         <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()">Close drawer &uarr;</button>
       </div>
+      <p style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 6px;">
+        <strong>Scope Note:</strong> Automated pre-flight checks verify 10 structural, contrast, and tag rules on the exported file. Meaning decisions (whether an image is truly decorative, whether alt text captures the author's intended finding, and whether link/heading semantics match document intent) require explicit author confirmation on each item below.
+      </p>
       <div class="ed-drawer-grid">
         <div>
-          <div class="ed-row-index" style="color: var(--ui-navy);">DOCUMENT METADATA &amp; CHECK BREAKDOWN</div>
+          <div class="ed-row-index" style="color: var(--ui-navy);">DOCUMENT METADATA &amp; POST-EXPORT PRE-FLIGHT CHECKS</div>
           <div class="ed-setting-row">
             <label for="meta-title" style="font-weight: 600;">Document Title</label>
             <input type="text" id="meta-title" class="ed-line-input" value="Behavioral Health Equity Policy Brief (FY 2026)" oninput="state.docTitle = this.value; renderWorkbench();">
@@ -445,6 +448,15 @@
     const REDUNDANT_PREFIX_RE = /^\s*(?:an?\s+|the\s+)?(?:image|picture|photo|photograph|graphic|icon|screenshot|chart|diagram)\s+of\s+/i;
     const FILENAME_ALT_RE = /(?:\.(?:png|jpg|jpeg|gif|svg|webp|bmp|tif|tiff)$|^(?:[a-zA-Z]:\\|\/|\.\.\/|\.\/))/i;
     const WEAK_LINK_RE = /^(?:click\s+here|here|read\s+more|learn\s+more|more|link|this\s+link|website|web\s+page|download|url|info|information|details)$/i;
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function hexToRgb(hex) {
       const clean = (hex || "#000000").replace("#", "").trim();
@@ -487,7 +499,19 @@
       return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
     }
 
-    function suggestCleanAltText(rawAlt, nearbyCaption, docTitle) {
+    function isAltTextStructurallyClean(altStr) {
+      if (!altStr) return false;
+      const t = altStr.trim();
+      return (
+        t.length > 0 &&
+        altStr.length <= 141 &&
+        !REDUNDANT_PREFIX_RE.test(t) &&
+        !FILENAME_ALT_RE.test(t) &&
+        t.toLowerCase() !== "decorative"
+      );
+    }
+
+    function suggestCleanAltText(rawAlt, nearbyCaption) {
       let candidate = (rawAlt || "").trim();
       if (FILENAME_ALT_RE.test(candidate)) {
         candidate = "";
@@ -501,16 +525,13 @@
       if (!candidate && nearbyCaption && !FILENAME_ALT_RE.test(nearbyCaption)) {
         candidate = nearbyCaption.replace(REDUNDANT_PREFIX_RE, "").trim();
       }
-      if (!candidate && docTitle) {
-        candidate = `Figure illustrating ${docTitle}`;
-      }
       if (candidate.length > 141) {
         candidate = candidate.slice(0, 138).trim() + "...";
       }
       return candidate;
     }
 
-    function suggestDescriptiveLinkText(oldText, href, surroundingText) {
+    function suggestDescriptiveLinkText(oldText, href) {
       const url = (href || oldText || "").trim();
       if (/askchis/i.test(url)) return "AskCHIS Data Dashboard (UCLA Center for Health Policy Research)";
       if (/census\.gov/i.test(url)) return "U.S. Census Bureau Data Portal";
@@ -527,7 +548,7 @@
         }
         return `${host} Resource`;
       } catch (_) {
-        return surroundingText ? `View ${surroundingText.slice(0, 45).trim()}` : "View Referenced Resource";
+        return "";
       }
     }
 
@@ -798,8 +819,10 @@
               location: `PARAGRAPH ${pNum} (${Math.round(halfPts / 2)}PT BOLD)`,
               textPreview: pText,
               currentStyle: "Normal (Bold)",
-              selectedStyle: "Heading2",
-              reason: "Short all-bold paragraph acts as a section heading"
+              selectedStyle: "Normal",
+              suggestedStyle: "Heading2",
+              reviewed: false,
+              reason: "Short all-bold paragraph may be acting as a section heading"
             });
           }
         }
@@ -840,7 +863,9 @@
           const descr = docPr ? (docPr.getAttribute("descr") || "") : "";
           const name = docPr ? (docPr.getAttribute("name") || `Picture ${images.length + 1}`) : `Picture ${images.length + 1}`;
           const decEl = drw.getElementsByTagNameNS("*", "decorative")[0];
-          const isDec = decEl ? (decEl.getAttribute("val") === "1" || decEl.getAttribute("val") === "true") : (descr.trim().toLowerCase() === "decorative");
+          const hasExplicitDecTag = decEl ? (decEl.getAttribute("val") === "1" || decEl.getAttribute("val") === "true") : false;
+          const isLiteralWordDec = descr.trim().toLowerCase() === "decorative";
+          const isDec = hasExplicitDecTag || isLiteralWordDec;
 
           const nextP = paragraphs[pIdx + 1];
           const nextText = nextP ? Array.from(nextP.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim() : "";
@@ -857,8 +882,10 @@
             }
           }
 
-          const cleanSuggested = suggestCleanAltText(descr, nearbyCaption, firstH1);
+          const cleanSuggested = suggestCleanAltText(descr, nearbyCaption);
           const initialAlt = isDec ? "" : descr;
+          // An image starts reviewed ONLY if it already had an explicit decorative XML tag or already had structurally clean alt text
+          const initiallyReviewed = hasExplicitDecTag || (!isDec && isAltTextStructurallyClean(initialAlt));
           images.push({
             id: images.length + 1,
             paraIndex: pIdx,
@@ -871,7 +898,8 @@
             altText: initialAlt,
             preservedAlt: initialAlt || cleanSuggested,
             suggestedAlt: cleanSuggested,
-            decorative: isDec
+            decorative: isDec,
+            reviewed: initiallyReviewed
           });
         });
 
@@ -881,7 +909,7 @@
           const rId = hl.getAttribute("r:id") || hl.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
           const targetUrl = relMap.get(rId) || "";
           if (lText && (WEAK_LINK_RE.test(lText) || /^https?:\/\//i.test(lText))) {
-            const suggested = suggestDescriptiveLinkText(lText, targetUrl, pText);
+            const suggested = suggestDescriptiveLinkText(lText, targetUrl);
             weakLinks.push({
               id: weakLinks.length + 1,
               paraIndex: pIdx,
@@ -890,7 +918,8 @@
               oldText: lText,
               targetUrl: targetUrl,
               suggestedText: suggested,
-              newText: lText
+              newText: lText,
+              reviewed: false
             });
           }
         });
@@ -961,9 +990,12 @@
         img.setAttribute("data-ada-uid", uid);
         const rawAlt = img.getAttribute("alt") || "";
         const figCap = img.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || "";
-        const isDec = (img.hasAttribute("alt") && rawAlt === "" && (img.getAttribute("role") === "presentation" || img.getAttribute("aria-hidden") === "true")) || rawAlt.trim().toLowerCase() === "decorative";
-        const cleanSuggested = suggestCleanAltText(rawAlt, figCap, state.docTitle);
+        const hasExplicitDec = img.hasAttribute("alt") && rawAlt === "" && (img.getAttribute("role") === "presentation" || img.getAttribute("aria-hidden") === "true");
+        const isLiteralDec = rawAlt.trim().toLowerCase() === "decorative";
+        const isDec = hasExplicitDec || isLiteralDec;
+        const cleanSuggested = suggestCleanAltText(rawAlt, figCap);
         const initialAlt = isDec ? "" : rawAlt;
+        const initiallyReviewed = hasExplicitDec || (!isDec && isAltTextStructurallyClean(initialAlt));
         return {
           id: i + 1,
           uid: uid,
@@ -974,7 +1006,8 @@
           altText: initialAlt,
           preservedAlt: initialAlt || cleanSuggested,
           suggestedAlt: cleanSuggested,
-          decorative: isDec
+          decorative: isDec,
+          reviewed: initiallyReviewed
         };
       });
 
@@ -1026,8 +1059,10 @@
             location: `HTML PARAGRAPH ${idx + 1}`,
             textPreview: txt,
             currentStyle: "<p><strong>",
-            selectedStyle: "Heading2",
-            reason: "Short all-bold paragraph acts as a section heading"
+            selectedStyle: "Normal",
+            suggestedStyle: "Heading2",
+            reviewed: false,
+            reason: "Short all-bold paragraph may be acting as a section heading"
           });
         }
       });
@@ -1039,7 +1074,7 @@
         if (txt && (WEAK_LINK_RE.test(txt) || /^https?:\/\//i.test(txt))) {
           const uid = `ada-link-${links.length + 1}`;
           a.setAttribute("data-ada-link-uid", uid);
-          const suggested = suggestDescriptiveLinkText(txt, href, a.parentElement?.textContent || "");
+          const suggested = suggestDescriptiveLinkText(txt, href);
           links.push({
             id: links.length + 1,
             uid: uid,
@@ -1047,7 +1082,8 @@
             oldText: txt,
             targetUrl: href,
             suggestedText: suggested,
-            newText: txt
+            newText: txt,
+            reviewed: false
           });
         }
       });
@@ -1085,530 +1121,9 @@
     }
 
     // =========================================================================
-    // 5. Real 10-Category Check Evaluator (Truthful Gate & Breakdown)
+    // 5. Real Post-Export Artifact Validator & 10-Category Pre-Flight Evaluator
     // =========================================================================
-    function evaluateActiveChecks() {
-      const titleOk = (state.mech.syncTitle && state.docTitle.trim().length > 0) || (state.coreTitleOrig.length > 0 && state.coreTitleOrig === state.docTitle);
-      const langOk = state.docLang.trim().length > 0;
-      const h1Ok = state.hasH1 && !state.hasMultipleH1;
-      const headingHierarchyOk = !state.hasHeadingSkip && state.headingItems.every(h => h.selectedStyle === "Heading2" || h.selectedStyle === "Heading3");
-      const imagesOk = state.images.every(img =>
-        img.decorative || (
-          img.altText &&
-          img.altText.trim().length > 0 &&
-          img.altText.length <= 141 &&
-          !REDUNDANT_PREFIX_RE.test(img.altText) &&
-          !FILENAME_ALT_RE.test(img.altText) &&
-          img.altText.trim().toLowerCase() !== "decorative"
-        )
-      );
-      const contrastOk = state.contrastItems.every(c => c.selectedRatio >= c.requiredRatio);
-      const linksOk = state.weakLinks.every(l =>
-        l.newText &&
-        l.newText.trim().length > 0 &&
-        !WEAK_LINK_RE.test(l.newText.trim()) &&
-        !/^https?:\/\//i.test(l.newText.trim())
-      );
-      const tableHeadersOk = (state.tablesMissingHeader === 0 || state.mech.tableHeaders) && !state.hasMergedTableCells;
-      const tableBlankCellsOk = state.blankCellsCount === 0 || (state.mech.fillBlankCells && state.blankCellToken.trim().length > 0);
-      const alignmentOk = state.justifiedCount === 0 || state.mech.leftAlign;
-
-      const checks = [
-        { name: "1. Document Title Present & Synced to H1", passed: titleOk },
-        { name: "2. BCP-47 Document Language Tag Present", passed: langOk },
-        { name: "3. Single Primary Heading 1 (H1)", passed: h1Ok },
-        { name: "4. Sequential Heading Hierarchy (No Unpromoted Fake Headings)", passed: headingHierarchyOk },
-        { name: "5. Image Alt Text (<=141 chars, no 'Image of' prefix) or Decorative Flag", passed: imagesOk },
-        { name: "6. WCAG 2.1 AA Text Color Contrast (>=4.5:1)", passed: contrastOk },
-        { name: "7. Descriptive Hyperlink Text (No 'click here' or raw URLs)", passed: linksOk },
-        { name: "8. Table Header Rows (<TH>) & Zero Merged Cells", passed: tableHeadersOk },
-        { name: "9. Zero Blank Table Cells (Filled with 'NA')", passed: tableBlankCellsOk },
-        { name: "10. Left-Aligned Prose (Zero Justified Blocks)", passed: alignmentOk }
-      ];
-      const passedCount = checks.filter(c => c.passed).length;
-      return { checks, passedCount, totalChecks: checks.length, allPassed: passedCount === checks.length };
-    }
-
-    // =========================================================================
-    // 6. Batch Helpers: Non-Destructive Decorative Toggle & Apply All Fixes
-    // =========================================================================
-    function toggleAllImagesDecorative(checked) {
-      if (checked) {
-        const withAlt = state.images.filter(i => !i.decorative && i.altText && i.altText.trim().length > 0);
-        if (withAlt.length > 0 && typeof window.confirm === "function" && !window.__skipDecorativeConfirm) {
-          const ok = window.confirm(
-            `Mark all ${state.images.length} image(s) as purely decorative? (${withAlt.length} currently have descriptions. Unchecking will restore them.)`
-          );
-          if (!ok) {
-            document.getElementById("batch-all-decorative").checked = false;
-            return;
-          }
-        }
-      }
-      state.images.forEach(img => {
-        if (checked) {
-          if (img.altText && img.altText.trim()) img.preservedAlt = img.altText;
-          img.decorative = true;
-          img.altText = "";
-        } else {
-          img.decorative = false;
-          img.altText = img.preservedAlt || img.suggestedAlt || "";
-        }
-      });
-      renderWorkbench();
-    }
-
-    function syncBatchDecorativeCheckbox() {
-      const box = document.getElementById("batch-all-decorative");
-      if (!box) return;
-      box.checked = state.images.length > 0 && state.images.every(i => i.decorative);
-    }
-
-    function applySuggestedAlt(idx) {
-      const img = state.images[idx];
-      if (!img) return;
-      img.decorative = false;
-      const clean = img.suggestedAlt || suggestCleanAltText(img.altText || img.preservedAlt, img.caption, state.docTitle);
-      img.altText = clean;
-      img.preservedAlt = clean;
-      syncBatchDecorativeCheckbox();
-      renderWorkbench();
-    }
-
-    function applyAllSuggestedFixes() {
-      state.images.forEach(img => {
-        if (!img.decorative) {
-          const clean = suggestCleanAltText(img.altText || img.preservedAlt, img.caption, state.docTitle) || img.suggestedAlt;
-          img.altText = clean;
-          img.preservedAlt = clean;
-        }
-      });
-      state.contrastItems.forEach(c => {
-        c.selectedHex = "#3E5872";
-        c.selectedRatio = contrastRatio("#3E5872", c.bgHex);
-      });
-      state.headingItems.forEach(h => {
-        h.selectedStyle = "Heading2";
-      });
-      state.weakLinks.forEach(lk => {
-        if (lk.suggestedText) lk.newText = lk.suggestedText;
-      });
-      state.mech = { syncTitle: true, tableHeaders: true, fillBlankCells: true, leftAlign: true };
-      document.getElementById("mech-sync-title").checked = true;
-      document.getElementById("mech-table-th").checked = true;
-      document.getElementById("mech-blank-na").checked = true;
-      document.getElementById("mech-left-align").checked = true;
-      renderWorkbench();
-    }
-
-    // =========================================================================
-    // 7. Render Concept 2 Hairline Workbench & Screen-Reader Transcript
-    // =========================================================================
-    function renderWorkbench() {
-      const titleSuffix = state.isSampleDemo ? " (Sample Demonstration File)" : "";
-      document.getElementById("doc-title-heading").textContent = state.fileName + titleSuffix;
-      document.getElementById("surface-label").textContent = state.mode === "docx" ? "Word (.docx)" : "Drupal HTML (.html)";
-      document.getElementById("btn-download-main").innerHTML = state.mode === "docx"
-        ? "Download Remediated .DOCX &rarr;"
-        : "Download Remediated .HTML &rarr;";
-
-      syncBatchDecorativeCheckbox();
-
-      const container = document.getElementById("human-rows-container");
-      container.innerHTML = "";
-      let rowNum = 1;
-
-      state.images.forEach((img, idx) => {
-        const len = (img.altText || "").length;
-        const hasBadPrefix = REDUNDANT_PREFIX_RE.test(img.altText || "");
-        const hasFilename = FILENAME_ALT_RE.test(img.altText || "");
-        const isValid = img.decorative || (len > 0 && len <= 141 && !hasBadPrefix && !hasFilename);
-        const counterColor = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        let counterText = img.decorative
-          ? '0 / 141 chars (Decorative: descr="")'
-          : `${len} / 141 characters`;
-        if (!img.decorative && hasBadPrefix) counterText += ' · Remove "Image/Chart of" prefix';
-        if (!img.decorative && hasFilename) counterText += ' · Replace filename with description';
-
-        const thumbVisual = img.imgUrl
-          ? `<img src="${img.imgUrl}" alt="Cropped preview of ${img.name}">`
-          : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${img.name}]</div>`;
-
-        const needsSuggestionBtn = !img.decorative && img.suggestedAlt && img.suggestedAlt !== img.altText;
-        const suggestionHtml = needsSuggestionBtn
-          ? `<div class="ed-suggest-line">
-               <span>Suggested fix: <strong>"${(img.suggestedAlt || "").replace(/"/g, "&quot;")}"</strong></span>
-               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx})">Apply suggested fix &rarr;</button>
-             </div>`
-          : "";
-
-        const rowEl = document.createElement("div");
-        rowEl.className = "ed-row";
-        rowEl.innerHTML = `
-          <div>
-            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${img.name} (${img.location})</div>
-            <div class="ed-thumb-box">${thumbVisual}</div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted);">${img.caption}</div>
-          </div>
-          <div>
-            <div class="ed-row-header">
-              <h2 class="ed-row-heading">Write the one-sentence takeaway for screen readers</h2>
-              <span class="ed-char-counter" id="char-count-${idx}" style="color: ${counterColor};">${counterText}</span>
-            </div>
-            <p class="ed-rule-note">
-              Siteimprove rule: state the substantive finding in &le;141 characters without starting with <em>"Image of"</em> or <em>"Chart of"</em>.
-            </p>
-            ${suggestionHtml}
-            <input
-              type="text"
-              id="alt-input-${idx}"
-              class="ed-line-input"
-              aria-label="One-sentence takeaway for ${img.name}"
-              value="${(img.altText || "").replace(/"/g, "&quot;")}"
-              placeholder="Type the 1-sentence finding or takeaway (<=141 characters)..."
-              ${img.decorative ? "disabled" : ""}
-              oninput="updateImageAlt(${idx}, this.value)"
-            >
-            <div class="ed-line-meta">
-              <span id="sr-announce-${idx}">&#128266; Announces: <em>${img.decorative ? "Silently skipped (Decorative / Artifact)" : '"Graphic: ' + (img.altText || "(missing description)") + '"'}</em></span>
-              <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
-                <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
-                Mark purely decorative (<code>descr=""</code>)
-              </label>
-            </div>
-          </div>
-        `;
-        container.appendChild(rowEl);
-        rowNum++;
-      });
-
-      state.contrastItems.forEach((cItem, cIdx) => {
-        const rowEl = document.createElement("div");
-        rowEl.className = "ed-row";
-        const dotsHtml = BRAND_SWATCHES.map(sw => {
-          const r = contrastRatio(sw.hex, cItem.bgHex);
-          const isActive = cItem.selectedHex.toUpperCase() === sw.hex.toUpperCase();
-          return `
-            <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectContrastColor(${cIdx}, '${sw.hex}')">
-              <span class="ed-dot" style="background: ${sw.hex};" aria-hidden="true"></span>
-              <span>${sw.name} ${sw.hex} (${r}:1)</span>
-            </button>
-          `;
-        }).join("");
-
-        const passColor = cItem.selectedRatio >= cItem.requiredRatio ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        rowEl.innerHTML = `
-          <div>
-            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${cItem.location}</div>
-            <div class="ed-metric-hero">${cItem.origRatio}:1 <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${passColor};">${cItem.selectedRatio}:1</span></div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">WCAG 2.1 AA requires &ge;${cItem.requiredRatio}:1</div>
-          </div>
-          <div>
-            <div class="ed-row-header">
-              <h2 class="ed-row-heading">Replace low-contrast accent color on "${cItem.sampleText}"</h2>
-            </div>
-            <p class="ed-rule-note">
-              Text color (<code>${cItem.origHex}</code>) on <code>${cItem.bgHex}</code> falls below the ${cItem.requiredRatio}:1 legibility floor. Click an accessible replacement color:
-            </p>
-            <div class="ed-dot-options">${dotsHtml}</div>
-          </div>
-        `;
-        container.appendChild(rowEl);
-        rowNum++;
-      });
-
-      state.headingItems.forEach((hItem, hIdx) => {
-        const rowEl = document.createElement("div");
-        rowEl.className = "ed-row";
-        const styleChoices = [
-          { label: "Promote to Heading 2 (Suggested)", val: "Heading2", color: "#1B2A4A" },
-          { label: "Promote to Heading 3", val: "Heading3", color: "#3E5872" },
-          { label: "Keep as Normal Body Text", val: "Normal", color: "#4A4A5A" }
-        ];
-        const choicesHtml = styleChoices.map(ch => {
-          const isActive = hItem.selectedStyle === ch.val;
-          return `
-            <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectHeadingStyle(${hIdx}, '${ch.val}')">
-              <span class="ed-dot" style="background: ${ch.color};" aria-hidden="true"></span>
-              <span>${ch.label}</span>
-            </button>
-          `;
-        }).join("");
-
-        rowEl.innerHTML = `
-          <div>
-            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${hItem.location}</div>
-            <div class="ed-metric-hero" style="font-size: 22px;">Normal <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: var(--ui-teal-verified);">${hItem.selectedStyle.replace("Heading", "H")}</span></div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Semantic heading tag</div>
-          </div>
-          <div>
-            <div class="ed-row-header">
-              <h2 class="ed-row-heading">Assign heading level for "${hItem.textPreview}"</h2>
-            </div>
-            <p class="ed-rule-note">${hItem.reason}. Screen readers navigate by semantic heading tags (H1 &rarr; H2 &rarr; H3), not bold font size:</p>
-            <div class="ed-dot-options">${choicesHtml}</div>
-          </div>
-        `;
-        container.appendChild(rowEl);
-        rowNum++;
-      });
-
-      state.weakLinks.forEach((lk, lIdx) => {
-        const isLinkValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
-        const statusColor = isLinkValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const statusLabel = isLinkValid ? "Descriptive link text ready" : 'Replace vague "click here" or raw URL';
-        const showSuggest = lk.suggestedText && lk.suggestedText !== lk.newText;
-
-        const rowEl = document.createElement("div");
-        rowEl.className = "ed-row";
-        rowEl.innerHTML = `
-          <div>
-            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${lk.location}</div>
-            <div style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--ui-navy); word-break: break-all;">"${lk.oldText}"</div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px; word-break: break-all;">${lk.targetUrl || "Hyperlink"}</div>
-          </div>
-          <div>
-            <div class="ed-row-header">
-              <h2 class="ed-row-heading">Replace vague hyperlink text with destination title</h2>
-              <span class="ed-char-counter" id="link-status-${lIdx}" style="color: ${statusColor};">${statusLabel}</span>
-            </div>
-            <p class="ed-rule-note">Screen readers list links out of context. Replace "click here" or raw URLs with a descriptive destination title:</p>
-            ${showSuggest ? `<div class="ed-suggest-line">
-              <span>Suggested title: <strong>"${(lk.suggestedText || "").replace(/"/g, "&quot;")}"</strong></span>
-              <button type="button" class="ed-text-btn" onclick="state.weakLinks[${lIdx}].newText = state.weakLinks[${lIdx}].suggestedText; renderWorkbench();">Apply suggested title &rarr;</button>
-            </div>` : ""}
-            <input type="text" class="ed-line-input" aria-label="Descriptive text for ${lk.location}" value="${(lk.newText || "").replace(/"/g, "&quot;")}" oninput="updateWeakLink(${lIdx}, this.value)">
-          </div>
-        `;
-        container.appendChild(rowEl);
-        rowNum++;
-      });
-
-      if (rowNum === 1) {
-        container.innerHTML = `
-          <div style="padding: 18px 0 32px 0; border-bottom: 1px solid var(--ui-hairline); color: var(--ui-teal-verified); font-weight: 600;">
-            &#10003; Zero human-judgment exceptions remaining in this file.
-          </div>
-        `;
-      }
-
-      updateGateBadgeAndTranscript();
-    }
-
-    function updateImageAlt(idx, val) {
-      state.images[idx].altText = val;
-      if (val && val.trim()) state.images[idx].preservedAlt = val;
-      const inp = document.getElementById(`alt-input-${idx}`);
-      if (inp && inp.value !== val) inp.value = val;
-      const len = val.length;
-      const hasBadPrefix = REDUNDANT_PREFIX_RE.test(val);
-      const hasFilename = FILENAME_ALT_RE.test(val);
-      const isValid = len > 0 && len <= 141 && !hasBadPrefix && !hasFilename;
-      const countEl = document.getElementById(`char-count-${idx}`);
-      if (countEl) {
-        countEl.style.color = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        let txt = `${len} / 141 characters`;
-        if (hasBadPrefix) txt += ' · Remove "Image/Chart of" prefix';
-        if (hasFilename) txt += ' · Replace filename with description';
-        countEl.textContent = txt;
-      }
-      const srEl = document.getElementById(`sr-announce-${idx}`);
-      if (srEl) {
-        srEl.innerHTML = `&#128266; Announces: <em>"Graphic: ${val || "(missing description)"}"</em>`;
-      }
-      updateGateBadgeAndTranscript();
-    }
-
-    function updateWeakLink(lIdx, val) {
-      state.weakLinks[lIdx].newText = val;
-      const isLinkValid = val && val.trim().length > 0 && !WEAK_LINK_RE.test(val.trim()) && !/^https?:\/\//i.test(val.trim());
-      const stEl = document.getElementById(`link-status-${lIdx}`);
-      if (stEl) {
-        stEl.style.color = isLinkValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        stEl.textContent = isLinkValid ? "Descriptive link text ready" : 'Replace vague "click here" or raw URL';
-      }
-      updateGateBadgeAndTranscript();
-    }
-
-    function toggleImageDecorative(idx, checked) {
-      const img = state.images[idx];
-      if (checked) {
-        if (img.altText && img.altText.trim()) img.preservedAlt = img.altText;
-        img.decorative = true;
-        img.altText = "";
-      } else {
-        img.decorative = false;
-        img.altText = img.preservedAlt || img.suggestedAlt || "";
-      }
-      syncBatchDecorativeCheckbox();
-      renderWorkbench();
-    }
-
-    function selectContrastColor(cIdx, hex) {
-      state.contrastItems[cIdx].selectedHex = hex;
-      state.contrastItems[cIdx].selectedRatio = contrastRatio(hex, state.contrastItems[cIdx].bgHex);
-      renderWorkbench();
-    }
-
-    function selectHeadingStyle(hIdx, styleVal) {
-      state.headingItems[hIdx].selectedStyle = styleVal;
-      renderWorkbench();
-    }
-
-    function updateGateBadgeAndTranscript() {
-      const evalRes = evaluateActiveChecks();
-      const gateEl = document.getElementById("gate-status-label");
-      const unresolved = evalRes.totalChecks - evalRes.passedCount;
-      if (evalRes.allPassed) {
-        gateEl.style.color = "var(--ui-teal-verified)";
-        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Passing`;
-      } else {
-        gateEl.style.color = "var(--ui-rust-label)";
-        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Passing (${unresolved} Need Review)`;
-      }
-
-      const breakdownLines = evalRes.checks.map(c => `${c.passed ? "[PASS]" : "[REVIEW]"} ${c.name}`);
-      document.getElementById("check-breakdown-box").textContent = breakdownLines.join("\n");
-
-      const lines = [
-        `[DOCUMENT TITLE] "${state.docTitle}" (lang="${state.docLang}")`,
-        `[HEADING LEVEL 1] ${state.docTitle}`
-      ];
-      state.weakLinks.forEach(lk => {
-        lines.push(`[LINK: ${lk.location}] "${lk.newText}" -> ${lk.targetUrl}`);
-      });
-      if (state.tablesCount > 0) {
-        lines.push(`[TABLE 1: ${state.mech.tableHeaders ? "Repeating <TH> Header Row Enabled" : "No <TH> Header Row"}]`);
-        if (state.blankCellsCount > 0) {
-          lines.push(`  Blank Cells (${state.blankCellsCount}): ${state.mech.fillBlankCells ? '"' + state.blankCellToken + '" (filled automatically)' : "(left blank)"}`);
-        }
-      }
-      state.images.forEach(img => {
-        if (img.decorative) {
-          lines.push(`[GRAPHIC: ${img.name}] (Marked Decorative / Artifact — silently skipped by NVDA & JAWS)`);
-        } else {
-          lines.push(`[GRAPHIC: ${img.name}] "${img.altText}" (${(img.altText || "").length}/141 chars)`);
-        }
-      });
-      state.headingItems.forEach(h => {
-        lines.push(`[${h.selectedStyle.toUpperCase()}] ${h.textPreview}`);
-      });
-      document.getElementById("sr-transcript-box").textContent = lines.join("\n");
-    }
-
-    function toggleAuditDrawer() {
-      const drw = document.getElementById("audit-drawer");
-      drw.classList.toggle("open");
-    }
-
-    // =========================================================================
-    // 8. Export Remediated .DOCX / .HTML (Applies All Controls with Stable Binding)
-    // =========================================================================
-    async function buildRemediatedHtmlString() {
-      const doc = state.htmlDoc.cloneNode(true);
-      doc.documentElement.setAttribute("lang", state.docLang || "en");
-
-      if (state.mech.syncTitle) {
-        let titleEl = doc.querySelector("head > title");
-        if (!titleEl) {
-          let head = doc.querySelector("head");
-          if (!head) {
-            head = doc.createElement("head");
-            doc.documentElement.insertBefore(head, doc.documentElement.firstChild);
-          }
-          titleEl = doc.createElement("title");
-          head.appendChild(titleEl);
-        }
-        titleEl.textContent = state.docTitle;
-      }
-
-      state.images.forEach(item => {
-        const img = doc.querySelector(`img[data-ada-uid="${item.uid}"]`);
-        if (!img) return;
-        if (item.decorative) {
-          img.setAttribute("alt", "");
-          img.setAttribute("role", "presentation");
-        } else {
-          img.setAttribute("alt", item.altText || "");
-          if (img.getAttribute("role") === "presentation") img.removeAttribute("role");
-        }
-      });
-
-      state.contrastItems.forEach(cItem => {
-        const el = doc.querySelector(`[data-ada-color-uid="${cItem.uid}"]`);
-        if (!el) return;
-        const st = el.getAttribute("style") || "";
-        const updated = st.replace(/(?:^|;)\s*color\s*:\s*[^;]+/i, (m) => {
-          const prefix = m.trim().startsWith(";") ? "; " : "";
-          return `${prefix}color: ${cItem.selectedHex}`;
-        });
-        el.setAttribute("style", updated);
-      });
-
-      state.headingItems.forEach(hItem => {
-        const p = doc.querySelector(`[data-ada-hdr-uid="${hItem.uid}"]`);
-        if (!p || hItem.selectedStyle === "Normal") return;
-        const tag = hItem.selectedStyle === "Heading3" ? "h3" : "h2";
-        const hEl = doc.createElement(tag);
-        hEl.textContent = (p.textContent || "").trim();
-        p.replaceWith(hEl);
-      });
-
-      state.weakLinks.forEach(lk => {
-        const a = doc.querySelector(`a[data-ada-link-uid="${lk.uid}"]`);
-        if (!a || !lk.newText) return;
-        a.textContent = lk.newText;
-      });
-
-      doc.querySelectorAll("table").forEach(tbl => {
-        const rows = Array.from(tbl.querySelectorAll("tr"));
-        if (state.mech.tableHeaders && rows.length > 0) {
-          const firstRow = rows[0];
-          Array.from(firstRow.children).forEach(cell => {
-            if (cell.tagName.toLowerCase() === "td") {
-              const th = doc.createElement("th");
-              th.setAttribute("scope", "col");
-              th.innerHTML = cell.innerHTML;
-              cell.replaceWith(th);
-            } else if (cell.tagName.toLowerCase() === "th" && !cell.hasAttribute("scope")) {
-              cell.setAttribute("scope", "col");
-            }
-          });
-        }
-        if (state.mech.fillBlankCells) {
-          rows.slice(1).forEach(r => {
-            r.querySelectorAll("td, th").forEach(cell => {
-              if (!(cell.textContent || "").trim()) {
-                cell.textContent = state.blankCellToken || "NA";
-              }
-            });
-          });
-        }
-      });
-
-      if (state.mech.leftAlign) {
-        doc.querySelectorAll("[style], [align]").forEach(el => {
-          if ((el.getAttribute("align") || "").toLowerCase() === "justify") {
-            el.setAttribute("align", "left");
-          }
-          const st = el.getAttribute("style") || "";
-          if (/text-align\s*:\s*justify/i.test(st)) {
-            el.setAttribute("style", st.replace(/text-align\s*:\s*justify/gi, "text-align: left"));
-          }
-        });
-      }
-
-      doc.querySelectorAll("[data-ada-uid], [data-ada-color-uid], [data-ada-hdr-uid], [data-ada-link-uid]").forEach(el => {
-        el.removeAttribute("data-ada-uid");
-        el.removeAttribute("data-ada-color-uid");
-        el.removeAttribute("data-ada-hdr-uid");
-        el.removeAttribute("data-ada-link-uid");
-      });
-
-      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
-    }
-
-    async function buildRemediatedDocxBlob() {
+    function buildPatchedDocxEntriesMap() {
       const clonedEntries = new Map(state.zipEntries);
       const decoder = new TextDecoder("utf-8");
       const parser = new DOMParser();
@@ -1617,6 +1132,7 @@
       const xmlDoc = parser.parseFromString(decoder.decode(clonedEntries.get("word/document.xml")), "application/xml");
       const allParas = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
 
+      // 1. Patch images bound by (paraIndex, drawingIndexInPara, docPrId)
       state.images.forEach(item => {
         const p = allParas[item.paraIndex];
         if (!p) return;
@@ -1654,6 +1170,7 @@
         }
       });
 
+      // 2. Patch contrast colors bound by (paraIndex, runIndex)
       state.contrastItems.forEach(cItem => {
         const newVal = cItem.selectedHex.replace("#", "").toUpperCase();
         const p = allParas[cItem.paraIndex];
@@ -1666,6 +1183,7 @@
         }
       });
 
+      // 3. Patch fake headings bound by paraIndex
       state.headingItems.forEach(hItem => {
         const p = allParas[hItem.paraIndex];
         if (!p || hItem.selectedStyle === "Normal") return;
@@ -1686,6 +1204,7 @@
         });
       });
 
+      // 4. Patch weak links bound by (paraIndex, hyperlinkIndexInPara)
       state.weakLinks.forEach(lk => {
         const p = allParas[lk.paraIndex];
         if (!p || !lk.newText) return;
@@ -1699,6 +1218,7 @@
         }
       });
 
+      // 5. Patch table headers (<w:tblHeader/>) & blank cells ("NA")
       Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
         const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
         if (state.mech.tableHeaders && rows.length > 0) {
@@ -1739,6 +1259,7 @@
         }
       });
 
+      // 6. Left-align justified paragraphs
       if (state.mech.leftAlign) {
         Array.from(xmlDoc.getElementsByTagNameNS("*", "jc")).forEach(jc => {
           const v = (jc.getAttribute("w:val") || jc.getAttribute("val") || "").toLowerCase();
@@ -1746,19 +1267,59 @@
         });
       }
 
+      // Update any explicit run <w:lang> tags in document.xml to match docLang
+      const targetLang = (state.docLang || "en-US").trim();
+      if (targetLang) {
+        Array.from(xmlDoc.getElementsByTagNameNS("*", "lang")).forEach(lEl => {
+          lEl.setAttribute("w:val", targetLang);
+        });
+      }
+
       clonedEntries.set("word/document.xml", serializer.serializeToString(xmlDoc));
 
-      if (clonedEntries.has("word/settings.xml")) {
+      // 7. Set document language in BOTH word/settings.xml (w:themeFontLang) AND word/styles.xml (w:docDefaults w:lang)
+      if (targetLang && clonedEntries.has("word/settings.xml")) {
         const setDoc = parser.parseFromString(decoder.decode(clonedEntries.get("word/settings.xml")), "application/xml");
         let tfl = setDoc.getElementsByTagNameNS("*", "themeFontLang")[0];
         if (!tfl) {
           tfl = setDoc.createElementNS(W_NS, "w:themeFontLang");
           setDoc.documentElement.appendChild(tfl);
         }
-        tfl.setAttribute("w:val", state.docLang || "en-US");
+        tfl.setAttribute("w:val", targetLang);
+        tfl.setAttribute("w:eastAsia", targetLang);
+        tfl.setAttribute("w:bidi", targetLang);
         clonedEntries.set("word/settings.xml", serializer.serializeToString(setDoc));
       }
 
+      if (targetLang && clonedEntries.has("word/styles.xml")) {
+        const styDoc = parser.parseFromString(decoder.decode(clonedEntries.get("word/styles.xml")), "application/xml");
+        let docDefs = styDoc.getElementsByTagNameNS("*", "docDefaults")[0];
+        if (!docDefs) {
+          docDefs = styDoc.createElementNS(W_NS, "w:docDefaults");
+          styDoc.documentElement.insertBefore(docDefs, styDoc.documentElement.firstChild);
+        }
+        let rPrDef = docDefs.getElementsByTagNameNS("*", "rPrDefault")[0];
+        if (!rPrDef) {
+          rPrDef = styDoc.createElementNS(W_NS, "w:rPrDefault");
+          docDefs.appendChild(rPrDef);
+        }
+        let rPr = rPrDef.getElementsByTagNameNS("*", "rPr")[0];
+        if (!rPr) {
+          rPr = styDoc.createElementNS(W_NS, "w:rPr");
+          rPrDef.appendChild(rPr);
+        }
+        let wLang = rPr.getElementsByTagNameNS("*", "lang")[0];
+        if (!wLang) {
+          wLang = styDoc.createElementNS(W_NS, "w:lang");
+          rPr.appendChild(wLang);
+        }
+        wLang.setAttribute("w:val", targetLang);
+        wLang.setAttribute("w:eastAsia", targetLang);
+        wLang.setAttribute("w:bidi", targetLang);
+        clonedEntries.set("word/styles.xml", serializer.serializeToString(styDoc));
+      }
+
+      // 8. Patch docProps/core.xml title
       if (state.mech.syncTitle && clonedEntries.has("docProps/core.xml")) {
         const coreDoc = parser.parseFromString(decoder.decode(clonedEntries.get("docProps/core.xml")), "application/xml");
         let titleEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
@@ -1770,16 +1331,814 @@
         clonedEntries.set("docProps/core.xml", serializer.serializeToString(coreDoc));
       }
 
-      return await writeZipArchive(clonedEntries);
+      return clonedEntries;
+    }
+
+    function buildRemediatedHtmlString() {
+      const doc = state.htmlDoc.cloneNode(true);
+      const targetLang = (state.docLang || "").trim();
+      if (targetLang) {
+        doc.documentElement.setAttribute("lang", targetLang);
+      } else {
+        doc.documentElement.removeAttribute("lang");
+      }
+
+      if (state.mech.syncTitle) {
+        let titleEl = doc.querySelector("head > title");
+        if (!titleEl) {
+          let head = doc.querySelector("head");
+          if (!head) {
+            head = doc.createElement("head");
+            doc.documentElement.insertBefore(head, doc.documentElement.firstChild);
+          }
+          titleEl = doc.createElement("title");
+          head.appendChild(titleEl);
+        }
+        titleEl.textContent = state.docTitle;
+      }
+
+      // 1. Patch images by stable data-ada-uid
+      state.images.forEach(item => {
+        const img = doc.querySelector(`img[data-ada-uid="${item.uid}"]`);
+        if (!img) return;
+        if (item.decorative) {
+          img.setAttribute("alt", "");
+          img.setAttribute("role", "presentation");
+        } else {
+          img.setAttribute("alt", item.altText || "");
+          if (img.getAttribute("role") === "presentation") img.removeAttribute("role");
+        }
+      });
+
+      // 2. Patch contrast colors by stable data-ada-color-uid
+      state.contrastItems.forEach(cItem => {
+        const el = doc.querySelector(`[data-ada-color-uid="${cItem.uid}"]`);
+        if (!el) return;
+        const st = el.getAttribute("style") || "";
+        const updated = st.replace(/(?:^|;)\s*color\s*:\s*[^;]+/i, (m) => {
+          const prefix = m.trim().startsWith(";") ? "; " : "";
+          return `${prefix}color: ${cItem.selectedHex}`;
+        });
+        el.setAttribute("style", updated);
+      });
+
+      // 3. Patch fake bold headings while PRESERVING inline child elements (<a>, <code>, <em>, etc.)
+      state.headingItems.forEach(hItem => {
+        const p = doc.querySelector(`[data-ada-hdr-uid="${hItem.uid}"]`);
+        if (!p || hItem.selectedStyle === "Normal") return;
+        const tag = hItem.selectedStyle === "Heading3" ? "h3" : "h2";
+        const hEl = doc.createElement(tag);
+        const children = Array.from(p.children);
+        const fullTxt = (p.textContent || "").trim();
+        if (children.length === 1 && (children[0].tagName === "STRONG" || children[0].tagName === "B") && children[0].textContent.trim() === fullTxt) {
+          const wrapper = children[0];
+          while (wrapper.firstChild) {
+            hEl.appendChild(wrapper.firstChild);
+          }
+        } else {
+          while (p.firstChild) {
+            hEl.appendChild(p.firstChild);
+          }
+        }
+        p.replaceWith(hEl);
+      });
+
+      // 4. Patch weak links by stable data-ada-link-uid
+      state.weakLinks.forEach(lk => {
+        const a = doc.querySelector(`a[data-ada-link-uid="${lk.uid}"]`);
+        if (!a || !lk.newText) return;
+        a.textContent = lk.newText;
+      });
+
+      // 5. Patch table header cells (<th scope="col">) & blank cells ("NA")
+      doc.querySelectorAll("table").forEach(tbl => {
+        const rows = Array.from(tbl.querySelectorAll("tr"));
+        if (state.mech.tableHeaders && rows.length > 0) {
+          const firstRow = rows[0];
+          Array.from(firstRow.children).forEach(cell => {
+            if (cell.tagName.toLowerCase() === "td") {
+              const th = doc.createElement("th");
+              th.setAttribute("scope", "col");
+              while (cell.firstChild) th.appendChild(cell.firstChild);
+              cell.replaceWith(th);
+            } else if (cell.tagName.toLowerCase() === "th" && !cell.hasAttribute("scope")) {
+              cell.setAttribute("scope", "col");
+            }
+          });
+        }
+        if (state.mech.fillBlankCells) {
+          rows.slice(1).forEach(r => {
+            r.querySelectorAll("td, th").forEach(cell => {
+              if (!(cell.textContent || "").trim()) {
+                cell.textContent = state.blankCellToken || "NA";
+              }
+            });
+          });
+        }
+      });
+
+      // 6. Left-align justified elements
+      if (state.mech.leftAlign) {
+        doc.querySelectorAll("[style], [align]").forEach(el => {
+          if ((el.getAttribute("align") || "").toLowerCase() === "justify") {
+            el.setAttribute("align", "left");
+          }
+          const st = el.getAttribute("style") || "";
+          if (/text-align\s*:\s*justify/i.test(st)) {
+            el.setAttribute("style", st.replace(/text-align\s*:\s*justify/gi, "text-align: left"));
+          }
+        });
+      }
+
+      doc.querySelectorAll("[data-ada-uid], [data-ada-color-uid], [data-ada-hdr-uid], [data-ada-link-uid]").forEach(el => {
+        el.removeAttribute("data-ada-uid");
+        el.removeAttribute("data-ada-color-uid");
+        el.removeAttribute("data-ada-hdr-uid");
+        el.removeAttribute("data-ada-link-uid");
+      });
+
+      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+    }
+
+    // Validate the ACTUAL patched output artifact (DOCX XML entries or HTML string) + author review status
+    function evaluateActiveChecks() {
+      let titleOk = false;
+      let langOk = false;
+      let h1Ok = false;
+      let headingHierarchyOk = false;
+      let imagesStructOk = false;
+      let contrastOk = true;
+      let linksStructOk = true;
+      let tableHeadersOk = true;
+      let tableBlankCellsOk = true;
+      let alignmentOk = true;
+
+      if (state.mode === "docx" && state.zipEntries) {
+        const patched = buildPatchedDocxEntriesMap();
+        const decoder = new TextDecoder("utf-8");
+        const decodeEntry = v => typeof v === "string" ? v : decoder.decode(v);
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(decodeEntry(patched.get("word/document.xml")), "application/xml");
+
+        // 1. Title in docProps/core.xml
+        if (patched.has("docProps/core.xml")) {
+          const coreDoc = parser.parseFromString(decodeEntry(patched.get("docProps/core.xml")), "application/xml");
+          const tEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
+          const tVal = tEl ? (tEl.textContent || "").trim() : "";
+          titleOk = tVal.length > 0 && tVal.toLowerCase() !== "draft_v3_final";
+        }
+
+        // 2. Language in BOTH word/settings.xml and word/styles.xml
+        let setLang = "";
+        let styLang = "";
+        if (patched.has("word/settings.xml")) {
+          const sDoc = parser.parseFromString(decodeEntry(patched.get("word/settings.xml")), "application/xml");
+          const tfl = sDoc.getElementsByTagNameNS("*", "themeFontLang")[0];
+          if (tfl) setLang = (tfl.getAttribute("w:val") || tfl.getAttribute("val") || "").trim();
+        }
+        if (patched.has("word/styles.xml")) {
+          const stDoc = parser.parseFromString(decodeEntry(patched.get("word/styles.xml")), "application/xml");
+          const wl = stDoc.getElementsByTagNameNS("*", "lang")[0];
+          if (wl) styLang = (wl.getAttribute("w:val") || wl.getAttribute("val") || "").trim();
+        }
+        langOk = setLang.length > 0 && styLang.length > 0;
+
+        // 3 & 4. Headings & fake bold headings in exported word/document.xml
+        let h1Count = 0;
+        let prevLvl = 0;
+        let hasSkip = false;
+        let unpromotedFakeCount = 0;
+        let justCount = 0;
+
+        Array.from(xmlDoc.getElementsByTagNameNS("*", "p")).forEach(p => {
+          const pText = Array.from(p.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+          const ps = p.getElementsByTagNameNS("*", "pStyle")[0];
+          const sVal = ps ? (ps.getAttribute("w:val") || ps.getAttribute("val") || "") : "";
+          const hMatch = sVal.match(/^Heading\s*([1-6])$/i);
+          if (hMatch && pText) {
+            const lvl = parseInt(hMatch[1], 10);
+            if (lvl === 1) h1Count++;
+            if (prevLvl === 0 && lvl !== 1) hasSkip = true;
+            if (prevLvl > 0 && lvl > prevLvl + 1) hasSkip = true;
+            prevLvl = lvl;
+          }
+          const runs = Array.from(p.getElementsByTagNameNS("*", "r"));
+          if (pText && pText.length < 90 && !hMatch && runs.length > 0) {
+            const b = runs[0].getElementsByTagNameNS("*", "b")[0];
+            const sz = runs[0].getElementsByTagNameNS("*", "sz")[0];
+            const hp = sz ? parseInt(sz.getAttribute("w:val") || sz.getAttribute("val") || "22", 10) : 22;
+            if (b && hp >= 28) unpromotedFakeCount++;
+          }
+          const jc = p.getElementsByTagNameNS("*", "jc")[0];
+          if (jc && pText) {
+            const jv = (jc.getAttribute("w:val") || jc.getAttribute("val") || "").toLowerCase();
+            if (jv === "both" || jv === "justify" || jv === "distribute") justCount++;
+          }
+          runs.forEach(r => {
+            const rt = Array.from(r.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+            const cEl = r.getElementsByTagNameNS("*", "color")[0];
+            if (rt && cEl) {
+              const cv = (cEl.getAttribute("w:val") || cEl.getAttribute("val") || "").toUpperCase();
+              if (cv && cv !== "AUTO" && /^[0-9A-F]{6}$/.test(cv)) {
+                if (contrastRatio("#" + cv, "#FFFFFF") < 4.5) contrastOk = false;
+              }
+            }
+          });
+          Array.from(p.getElementsByTagNameNS("*", "hyperlink")).forEach(hl => {
+            const lt = Array.from(hl.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+            if (!lt || WEAK_LINK_RE.test(lt) || /^https?:\/\//i.test(lt)) linksStructOk = false;
+          });
+        });
+
+        h1Ok = h1Count === 1;
+        headingHierarchyOk = !hasSkip && unpromotedFakeCount === 0;
+        alignmentOk = justCount === 0;
+
+        // 5. Images in exported word/document.xml
+        const expDrawings = Array.from(xmlDoc.getElementsByTagNameNS("*", "drawing"));
+        imagesStructOk = expDrawings.every(drw => {
+          const dp = drw.getElementsByTagNameNS("*", "docPr")[0];
+          const descr = dp ? (dp.getAttribute("descr") || "") : "";
+          const decEl = drw.getElementsByTagNameNS("*", "decorative")[0];
+          const isDec = decEl && (decEl.getAttribute("val") === "1" || decEl.getAttribute("val") === "true");
+          if (isDec) return descr === "";
+          return isAltTextStructurallyClean(descr);
+        });
+
+        // 8 & 9. Tables in exported word/document.xml
+        Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
+          if (tbl.getElementsByTagNameNS("*", "gridSpan").length > 0 || tbl.getElementsByTagNameNS("*", "vMerge").length > 0) {
+            tableHeadersOk = false;
+          }
+          const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
+          if (rows.length > 0) {
+            if (rows[0].getElementsByTagNameNS("*", "tblHeader").length === 0) tableHeadersOk = false;
+            rows.slice(1).forEach(r => {
+              Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
+                const ct = Array.from(tc.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+                if (!ct) tableBlankCellsOk = false;
+              });
+            });
+          }
+        });
+      } else if (state.mode === "html" && state.htmlDoc) {
+        const outHtml = buildRemediatedHtmlString();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(outHtml, "text/html");
+
+        titleOk = (doc.title || "").trim().length > 0;
+        langOk = (doc.documentElement.getAttribute("lang") || "").trim().length > 0;
+        const h1s = doc.querySelectorAll("h1");
+        h1Ok = h1s.length === 1;
+
+        let prevLvl = 0;
+        let hasSkip = false;
+        Array.from(doc.querySelectorAll("h1, h2, h3, h4, h5, h6")).forEach(h => {
+          const lvl = parseInt(h.tagName.slice(1), 10);
+          if (prevLvl === 0 && lvl !== 1) hasSkip = true;
+          if (prevLvl > 0 && lvl > prevLvl + 1) hasSkip = true;
+          prevLvl = lvl;
+        });
+        let fakeBoldCount = 0;
+        Array.from(doc.querySelectorAll("p")).forEach(p => {
+          const txt = (p.textContent || "").trim();
+          if (txt && txt.length < 90 && p.children.length === 1 && (p.children[0].tagName === "STRONG" || p.children[0].tagName === "B") && p.children[0].textContent.trim() === txt) {
+            fakeBoldCount++;
+          }
+        });
+        headingHierarchyOk = !hasSkip && fakeBoldCount === 0;
+
+        imagesStructOk = Array.from(doc.querySelectorAll("img")).every(img => {
+          const alt = img.getAttribute("alt");
+          const isDec = img.hasAttribute("alt") && alt === "" && (img.getAttribute("role") === "presentation" || img.getAttribute("aria-hidden") === "true");
+          if (isDec) return true;
+          return isAltTextStructurallyClean(alt || "");
+        });
+
+        Array.from(doc.querySelectorAll("[style]")).forEach(el => {
+          const st = el.getAttribute("style") || "";
+          const fgMatch = st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+          const bgMatch = st.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+          if (fgMatch && (el.textContent || "").trim()) {
+            const fgHex = rgbStringToHex(fgMatch[1]);
+            const bgHex = (bgMatch && rgbStringToHex(bgMatch[1])) || "#FFFFFF";
+            if (fgHex && contrastRatio(fgHex, bgHex) < 4.5) contrastOk = false;
+          }
+          if (/text-align\s*:\s*justify/i.test(st)) alignmentOk = false;
+        });
+
+        Array.from(doc.querySelectorAll("a")).forEach(a => {
+          const lt = (a.textContent || "").trim();
+          if (!lt || WEAK_LINK_RE.test(lt) || /^https?:\/\//i.test(lt)) linksStructOk = false;
+        });
+
+        Array.from(doc.querySelectorAll("table")).forEach(tbl => {
+          if (tbl.querySelectorAll("th").length === 0) tableHeadersOk = false;
+          tbl.querySelectorAll("td, th").forEach(cell => {
+            const cs = parseInt(cell.getAttribute("colspan") || "1", 10);
+            const rs = parseInt(cell.getAttribute("rowspan") || "1", 10);
+            if (cs > 1 || rs > 1) tableHeadersOk = false;
+            if (!(cell.textContent || "").trim()) tableBlankCellsOk = false;
+          });
+        });
+      }
+
+      // Require explicit author confirmation (reviewed === true) on meaning items!
+      const imagesAuthorConfirmed = state.images.every(i => i.reviewed);
+      const headingsAuthorConfirmed = state.headingItems.every(h => h.reviewed);
+      const linksAuthorConfirmed = state.weakLinks.every(l => l.reviewed);
+
+      const checks = [
+        { name: "1. Exported Document Title Present & Synced to H1", passed: titleOk },
+        { name: "2. Exported BCP-47 Document Language Tag Present (settings + styles)", passed: langOk },
+        { name: "3. Exported Single Primary Heading 1 (H1)", passed: h1Ok },
+        { name: "4. Exported Sequential Heading Hierarchy & Author Sign-Off", passed: headingHierarchyOk && headingsAuthorConfirmed },
+        { name: "5. Exported Image Alt Text (<=141 chars) / Decorative Flag & Author Sign-Off", passed: imagesStructOk && imagesAuthorConfirmed },
+        { name: "6. Exported WCAG 2.1 AA Text Color Contrast (>=4.5:1)", passed: contrastOk },
+        { name: "7. Exported Descriptive Hyperlink Text & Author Sign-Off", passed: linksStructOk && linksAuthorConfirmed },
+        { name: "8. Exported Table Header Rows (<TH>) & Zero Merged Cells", passed: tableHeadersOk },
+        { name: "9. Exported Zero Blank Table Cells (Filled with 'NA')", passed: tableBlankCellsOk },
+        { name: "10. Exported Left-Aligned Prose (Zero Justified Blocks)", passed: alignmentOk }
+      ];
+      const passedCount = checks.filter(c => c.passed).length;
+      return { checks, passedCount, totalChecks: checks.length, allPassed: passedCount === checks.length };
+    }
+
+    // =========================================================================
+    // 6. Batch Helpers: Stage Candidate Decorative & Pre-Fill Drafts
+    //    (Never auto-approves meaning decisions without per-row author sign-off)
+    // =========================================================================
+    function stageAllImagesCandidateDecorative(checked) {
+      state.images.forEach(img => {
+        if (checked) {
+          if (img.altText && img.altText.trim()) img.preservedAlt = img.altText;
+          img.decorative = true;
+          img.altText = "";
+          // Staging via bulk checkbox requires explicit per-image author confirmation!
+          img.reviewed = false;
+        } else {
+          img.decorative = false;
+          img.altText = img.preservedAlt || img.suggestedAlt || "";
+          img.reviewed = false;
+        }
+      });
+      renderWorkbench();
+    }
+
+    function syncBatchDecorativeCheckbox() {
+      const box = document.getElementById("batch-all-decorative");
+      if (!box) return;
+      box.checked = state.images.length > 0 && state.images.every(i => i.decorative);
+    }
+
+    function applySuggestedAlt(idx, markReviewed = false) {
+      const img = state.images[idx];
+      if (!img) return;
+      img.decorative = false;
+      const clean = img.suggestedAlt || suggestCleanAltText(img.altText || img.preservedAlt, img.caption);
+      img.altText = clean;
+      img.preservedAlt = clean;
+      if (markReviewed && isAltTextStructurallyClean(clean)) img.reviewed = true;
+      syncBatchDecorativeCheckbox();
+      renderWorkbench();
+    }
+
+    function confirmImageRow(idx) {
+      const img = state.images[idx];
+      if (!img) return;
+      if (!img.decorative && !isAltTextStructurallyClean(img.altText)) return;
+      img.reviewed = true;
+      renderWorkbench();
+    }
+
+    function prefillAllSuggestedDrafts() {
+      // Pre-fills candidate drafts and mechanical contrast/hygiene fixes,
+      // while requiring explicit per-item author confirmation on meaning items
+      state.images.forEach(img => {
+        if (!img.decorative) {
+          const clean = suggestCleanAltText(img.altText || img.preservedAlt, img.caption) || img.suggestedAlt;
+          if (clean) {
+            // Only auto-confirm if we merely stripped a redundant "Image of " prefix from the author's own existing sentence
+            const wasOnlyRedundantPrefix = Boolean(
+              img.altText &&
+              REDUNDANT_PREFIX_RE.test(img.altText) &&
+              img.altText.replace(REDUNDANT_PREFIX_RE, "").trim().toLowerCase() === clean.toLowerCase()
+            );
+            img.altText = clean;
+            img.preservedAlt = clean;
+            if (wasOnlyRedundantPrefix && isAltTextStructurallyClean(clean)) {
+              img.reviewed = true;
+            }
+          }
+        }
+      });
+      state.contrastItems.forEach(c => {
+        c.selectedHex = "#3E5872";
+        c.selectedRatio = contrastRatio("#3E5872", c.bgHex);
+      });
+      state.headingItems.forEach(h => {
+        h.selectedStyle = h.suggestedStyle || "Heading2";
+      });
+      state.weakLinks.forEach(lk => {
+        if (lk.suggestedText) lk.newText = lk.suggestedText;
+      });
+      state.mech = { syncTitle: true, tableHeaders: true, fillBlankCells: true, leftAlign: true };
+      document.getElementById("mech-sync-title").checked = true;
+      document.getElementById("mech-table-th").checked = true;
+      document.getElementById("mech-blank-na").checked = true;
+      document.getElementById("mech-left-align").checked = true;
+      renderWorkbench();
+    }
+
+    // =========================================================================
+    // 7. Render Concept 2 Hairline Workbench (XSS-Safe via escapeHtml + DOM Props)
+    // =========================================================================
+    function renderWorkbench() {
+      const titleSuffix = state.isSampleDemo ? " (Sample Demonstration File)" : "";
+      document.getElementById("doc-title-heading").textContent = state.fileName + titleSuffix;
+      document.getElementById("surface-label").textContent = state.mode === "docx" ? "Word (.docx)" : "Drupal HTML (.html)";
+      document.getElementById("btn-download-main").innerHTML = state.mode === "docx"
+        ? "Download Remediated .DOCX &rarr;"
+        : "Download Remediated .HTML &rarr;";
+
+      syncBatchDecorativeCheckbox();
+
+      const container = document.getElementById("human-rows-container");
+      container.innerHTML = "";
+      let rowNum = 1;
+
+      // 1. Image / Chart Alt-Text Rows
+      state.images.forEach((img, idx) => {
+        const len = (img.altText || "").length;
+        const hasBadPrefix = REDUNDANT_PREFIX_RE.test(img.altText || "");
+        const hasFilename = FILENAME_ALT_RE.test(img.altText || "");
+        const structValid = img.decorative || isAltTextStructurallyClean(img.altText);
+        const isFullyConfirmed = structValid && img.reviewed;
+        const counterColor = isFullyConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        let counterText = img.decorative
+          ? `0 / 141 chars (Decorative${img.reviewed ? " · Author Confirmed" : " · Confirm Below"})`
+          : `${len} / 141 characters`;
+        if (!img.decorative && hasBadPrefix) counterText += ' · Remove "Image/Chart of" prefix';
+        if (!img.decorative && hasFilename) counterText += ' · Replace filename with description';
+        if (!img.decorative && structValid && !img.reviewed) counterText += ' · Needs Author Confirm';
+        if (!img.decorative && isFullyConfirmed) counterText += ' · Confirmed';
+
+        const safeName = escapeHtml(img.name);
+        const safeLoc = escapeHtml(img.location);
+        const safeCap = escapeHtml(img.caption);
+        const thumbVisual = img.imgUrl
+          ? `<img src="${escapeHtml(img.imgUrl)}" alt="Cropped preview of ${safeName}">`
+          : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${safeName}]</div>`;
+
+        const needsSuggestionBtn = !img.decorative && img.suggestedAlt && img.suggestedAlt !== img.altText;
+        const suggestionHtml = needsSuggestionBtn
+          ? `<div class="ed-suggest-line">
+               <span>Suggested draft: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
+               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Apply &amp; confirm suggestion &rarr;</button>
+             </div>`
+          : "";
+
+        const rowEl = document.createElement("div");
+        rowEl.className = "ed-row";
+        rowEl.innerHTML = `
+          <div>
+            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${safeName} (${safeLoc})</div>
+            <div class="ed-thumb-box">${thumbVisual}</div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted);">${safeCap}</div>
+          </div>
+          <div>
+            <div class="ed-row-header">
+              <h2 class="ed-row-heading">Write the one-sentence takeaway for screen readers</h2>
+              <span class="ed-char-counter" id="char-count-${idx}" style="color: ${counterColor};">${escapeHtml(counterText)}</span>
+            </div>
+            <p class="ed-rule-note">
+              Siteimprove rule: state the substantive finding in &le;141 characters without starting with <em>"Image of"</em> or <em>"Chart of"</em>.
+            </p>
+            ${suggestionHtml}
+            <input
+              type="text"
+              id="alt-input-${idx}"
+              class="ed-line-input"
+              aria-label="One-sentence takeaway for ${safeName}"
+              placeholder="Type the 1-sentence finding or takeaway (<=141 characters)..."
+              ${img.decorative ? "disabled" : ""}
+              oninput="updateImageAlt(${idx}, this.value)"
+            >
+            <div class="ed-line-meta">
+              <span id="sr-announce-${idx}"></span>
+              <div style="display: flex; gap: 18px; align-items: center;">
+                <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
+                  <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
+                  Mark purely decorative (<code>descr=""</code>)
+                </label>
+                <label style="font-weight: 700; color: ${img.reviewed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)"}; cursor: pointer;">
+                  <input type="checkbox" ${img.reviewed ? "checked" : ""} onchange="toggleImageReviewed(${idx}, this.checked)">
+                  Author Confirmed
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(rowEl);
+        // Set untrusted text via DOM properties (zero innerHTML script execution)
+        const inpEl = document.getElementById(`alt-input-${idx}`);
+        if (inpEl) inpEl.value = img.altText || "";
+        const srEl = document.getElementById(`sr-announce-${idx}`);
+        if (srEl) {
+          srEl.textContent = img.decorative
+            ? '🔊 Announces: Silently skipped (Decorative / Artifact)'
+            : `🔊 Announces: "Graphic: ${img.altText || "(missing description)"}"`;
+        }
+        rowNum++;
+      });
+
+      // 2. Low-Contrast Color Rows
+      state.contrastItems.forEach((cItem, cIdx) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "ed-row";
+        const dotsHtml = BRAND_SWATCHES.map(sw => {
+          const r = contrastRatio(sw.hex, cItem.bgHex);
+          const isActive = cItem.selectedHex.toUpperCase() === sw.hex.toUpperCase();
+          return `
+            <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectContrastColor(${cIdx}, '${sw.hex}')">
+              <span class="ed-dot" style="background: ${sw.hex};" aria-hidden="true"></span>
+              <span>${escapeHtml(sw.name)} ${escapeHtml(sw.hex)} (${r}:1)</span>
+            </button>
+          `;
+        }).join("");
+
+        const passColor = cItem.selectedRatio >= cItem.requiredRatio ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        rowEl.innerHTML = `
+          <div>
+            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(cItem.location)}</div>
+            <div class="ed-metric-hero">${cItem.origRatio}:1 <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${passColor};">${cItem.selectedRatio}:1</span></div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">WCAG 2.1 AA requires &ge;${cItem.requiredRatio}:1</div>
+          </div>
+          <div>
+            <div class="ed-row-header">
+              <h2 class="ed-row-heading">Replace low-contrast accent color on "${escapeHtml(cItem.sampleText)}"</h2>
+            </div>
+            <p class="ed-rule-note">
+              Text color (<code>${escapeHtml(cItem.origHex)}</code>) on <code>${escapeHtml(cItem.bgHex)}</code> falls below the ${cItem.requiredRatio}:1 legibility floor. Click an accessible replacement color:
+            </p>
+            <div class="ed-dot-options">${dotsHtml}</div>
+          </div>
+        `;
+        container.appendChild(rowEl);
+        rowNum++;
+      });
+
+      // 3. Fake Heading Structure Rows
+      state.headingItems.forEach((hItem, hIdx) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "ed-row";
+        const styleChoices = [
+          { label: "Confirm Heading 2 (Suggested)", val: "Heading2", color: "#1B2A4A" },
+          { label: "Confirm Heading 3", val: "Heading3", color: "#3E5872" },
+          { label: "Keep as Normal Body Text", val: "Normal", color: "#4A4A5A" }
+        ];
+        const choicesHtml = styleChoices.map(ch => {
+          const isActive = hItem.selectedStyle === ch.val;
+          return `
+            <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectHeadingStyle(${hIdx}, '${ch.val}', true)">
+              <span class="ed-dot" style="background: ${ch.color};" aria-hidden="true"></span>
+              <span>${escapeHtml(ch.label)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const hdrStatusColor = hItem.reviewed && hItem.selectedStyle !== "Normal" ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        const hdrStatusText = hItem.reviewed && hItem.selectedStyle !== "Normal"
+          ? `Confirmed ${hItem.selectedStyle.replace("Heading", "H")}`
+          : "Needs Author Confirmation";
+
+        rowEl.innerHTML = `
+          <div>
+            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(hItem.location)}</div>
+            <div class="ed-metric-hero" style="font-size: 22px;">Normal <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${hdrStatusColor};">${escapeHtml(hItem.selectedStyle.replace("Heading", "H"))}</span></div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Semantic heading tag</div>
+          </div>
+          <div>
+            <div class="ed-row-header">
+              <h2 class="ed-row-heading">Assign heading level for "${escapeHtml(hItem.textPreview)}"</h2>
+              <span class="ed-char-counter" style="color: ${hdrStatusColor};">${escapeHtml(hdrStatusText)}</span>
+            </div>
+            <p class="ed-rule-note">${escapeHtml(hItem.reason)}. Screen readers navigate by semantic heading tags (H1 &rarr; H2 &rarr; H3), not bold font size:</p>
+            <div class="ed-dot-options">${choicesHtml}</div>
+          </div>
+        `;
+        container.appendChild(rowEl);
+        rowNum++;
+      });
+
+      // 4. Weak Hyperlink Rows
+      state.weakLinks.forEach((lk, lIdx) => {
+        const isStructValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
+        const isConfirmed = isStructValid && lk.reviewed;
+        const statusColor = isConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        const statusLabel = isConfirmed
+          ? "Confirmed descriptive link"
+          : (isStructValid ? "Draft ready · Check Author Confirmed" : 'Replace vague "click here" or raw URL');
+        const showSuggest = lk.suggestedText && (lk.suggestedText !== lk.newText || !lk.reviewed);
+
+        const rowEl = document.createElement("div");
+        rowEl.className = "ed-row";
+        rowEl.innerHTML = `
+          <div>
+            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(lk.location)}</div>
+            <div style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--ui-navy); word-break: break-all;">"${escapeHtml(lk.oldText)}"</div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px; word-break: break-all;">${escapeHtml(lk.targetUrl || "Hyperlink")}</div>
+          </div>
+          <div>
+            <div class="ed-row-header">
+              <h2 class="ed-row-heading">Replace vague hyperlink text with destination title</h2>
+              <span class="ed-char-counter" id="link-status-${lIdx}" style="color: ${statusColor};">${escapeHtml(statusLabel)}</span>
+            </div>
+            <p class="ed-rule-note">Screen readers list links out of context. Replace "click here" or raw URLs with a descriptive destination title:</p>
+            ${showSuggest ? `<div class="ed-suggest-line">
+              <span>Suggested title: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
+              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Apply &amp; confirm title &rarr;</button>
+            </div>` : ""}
+            <input type="text" id="link-input-${lIdx}" class="ed-line-input" aria-label="Descriptive text for ${escapeHtml(lk.location)}" oninput="updateWeakLink(${lIdx}, this.value)">
+            <div class="ed-line-meta">
+              <span>Destination: <code>${escapeHtml(lk.targetUrl || "(internal link)")}</code></span>
+              <label style="font-weight: 700; color: ${isConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)"}; cursor: pointer;">
+                <input type="checkbox" ${lk.reviewed ? "checked" : ""} onchange="toggleLinkReviewed(${lIdx}, this.checked)">
+                Author Confirmed
+              </label>
+            </div>
+          </div>
+        `;
+        container.appendChild(rowEl);
+        const lkInp = document.getElementById(`link-input-${lIdx}`);
+        if (lkInp) lkInp.value = lk.newText || "";
+        rowNum++;
+      });
+
+      if (rowNum === 1) {
+        container.innerHTML = `
+          <div style="padding: 18px 0 32px 0; border-bottom: 1px solid var(--ui-hairline); color: var(--ui-teal-verified); font-weight: 600;">
+            &#10003; Zero human-judgment exceptions remaining in this file.
+          </div>
+        `;
+      }
+
+      updateGateBadgeAndTranscript();
+    }
+
+    function updateImageAlt(idx, val) {
+      const img = state.images[idx];
+      img.altText = val;
+      if (val && val.trim()) img.preservedAlt = val;
+      // Typing a valid non-redundant description directly counts as author authoring
+      img.reviewed = isAltTextStructurallyClean(val);
+      const inp = document.getElementById(`alt-input-${idx}`);
+      if (inp && inp.value !== val) inp.value = val;
+      const len = val.length;
+      const hasBadPrefix = REDUNDANT_PREFIX_RE.test(val);
+      const hasFilename = FILENAME_ALT_RE.test(val);
+      const isValid = isAltTextStructurallyClean(val) && img.reviewed;
+      const countEl = document.getElementById(`char-count-${idx}`);
+      if (countEl) {
+        countEl.style.color = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        let txt = `${len} / 141 characters`;
+        if (hasBadPrefix) txt += ' · Remove "Image/Chart of" prefix';
+        if (hasFilename) txt += ' · Replace filename with description';
+        if (isValid) txt += ' · Confirmed';
+        countEl.textContent = txt;
+      }
+      const srEl = document.getElementById(`sr-announce-${idx}`);
+      if (srEl) {
+        srEl.textContent = `🔊 Announces: "Graphic: ${val || "(missing description)"}"`;
+      }
+      updateGateBadgeAndTranscript();
+    }
+
+    function toggleImageDecorative(idx, checked) {
+      const img = state.images[idx];
+      if (checked) {
+        if (img.altText && img.altText.trim()) img.preservedAlt = img.altText;
+        img.decorative = true;
+        img.altText = "";
+        // Individual per-row decorative toggle is an explicit item-level author decision
+        img.reviewed = true;
+      } else {
+        img.decorative = false;
+        img.altText = img.preservedAlt || img.suggestedAlt || "";
+        img.reviewed = isAltTextStructurallyClean(img.altText);
+      }
+      syncBatchDecorativeCheckbox();
+      renderWorkbench();
+    }
+
+    function toggleImageReviewed(idx, checked) {
+      const img = state.images[idx];
+      if (checked && !img.decorative && !isAltTextStructurallyClean(img.altText)) {
+        img.reviewed = false;
+      } else {
+        img.reviewed = checked;
+      }
+      renderWorkbench();
+    }
+
+    function applyAndConfirmSuggestedLink(lIdx) {
+      const lk = state.weakLinks[lIdx];
+      if (!lk || !lk.suggestedText) return;
+      lk.newText = lk.suggestedText;
+      lk.reviewed = true;
+      renderWorkbench();
+    }
+
+    function updateWeakLink(lIdx, val) {
+      const lk = state.weakLinks[lIdx];
+      lk.newText = val;
+      const isStructValid = val && val.trim().length > 0 && !WEAK_LINK_RE.test(val.trim()) && !/^https?:\/\//i.test(val.trim());
+      lk.reviewed = Boolean(isStructValid);
+      const stEl = document.getElementById(`link-status-${lIdx}`);
+      if (stEl) {
+        stEl.style.color = lk.reviewed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        stEl.textContent = lk.reviewed ? "Confirmed descriptive link" : 'Replace vague "click here" or raw URL';
+      }
+      updateGateBadgeAndTranscript();
+    }
+
+    function toggleLinkReviewed(lIdx, checked) {
+      const lk = state.weakLinks[lIdx];
+      const isStructValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
+      lk.reviewed = Boolean(checked && isStructValid);
+      renderWorkbench();
+    }
+
+    function selectContrastColor(cIdx, hex) {
+      state.contrastItems[cIdx].selectedHex = hex;
+      state.contrastItems[cIdx].selectedRatio = contrastRatio(hex, state.contrastItems[cIdx].bgHex);
+      renderWorkbench();
+    }
+
+    function selectHeadingStyle(hIdx, styleVal, markReviewed = true) {
+      state.headingItems[hIdx].selectedStyle = styleVal;
+      if (markReviewed) state.headingItems[hIdx].reviewed = (styleVal === "Heading2" || styleVal === "Heading3");
+      renderWorkbench();
+    }
+
+    function updateGateBadgeAndTranscript() {
+      const evalRes = evaluateActiveChecks();
+      const gateEl = document.getElementById("gate-status-label");
+      const unresolved = evalRes.totalChecks - evalRes.passedCount;
+      if (evalRes.allPassed) {
+        gateEl.style.color = "var(--ui-teal-verified)";
+        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Pre-Flight Checks Verified`;
+      } else {
+        gateEl.style.color = "var(--ui-rust-label)";
+        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Pre-Flight Checks Verified (${unresolved} Need Author Sign-Off)`;
+      }
+
+      const breakdownLines = evalRes.checks.map(c => `${c.passed ? "[VERIFIED]" : "[NEEDS AUTHOR SIGN-OFF]"} ${c.name}`);
+      document.getElementById("check-breakdown-box").textContent = breakdownLines.join("\n");
+
+      const lines = [
+        `[DOCUMENT TITLE] "${state.docTitle}" (lang="${state.docLang}")`,
+        `[HEADING LEVEL 1] ${state.docTitle}`
+      ];
+      state.weakLinks.forEach(lk => {
+        lines.push(`[LINK: ${lk.location}] "${lk.newText}" -> ${lk.targetUrl}`);
+      });
+      if (state.tablesCount > 0) {
+        lines.push(`[TABLE 1: ${state.mech.tableHeaders ? "Repeating <TH> Header Row Enabled" : "No <TH> Header Row"}]`);
+        if (state.blankCellsCount > 0) {
+          lines.push(`  Blank Cells (${state.blankCellsCount}): ${state.mech.fillBlankCells ? '"' + state.blankCellToken + '" (filled automatically)' : "(left blank)"}`);
+        }
+      }
+      state.images.forEach(img => {
+        if (img.decorative) {
+          lines.push(`[GRAPHIC: ${img.name}] (Marked Decorative / Artifact — silently skipped by NVDA & JAWS)`);
+        } else {
+          lines.push(`[GRAPHIC: ${img.name}] "${img.altText}" (${(img.altText || "").length}/141 chars)`);
+        }
+      });
+      state.headingItems.forEach(h => {
+        lines.push(`[${h.selectedStyle.toUpperCase()}] ${h.textPreview}`);
+      });
+      document.getElementById("sr-transcript-box").textContent = lines.join("\n");
+    }
+
+    function toggleAuditDrawer() {
+      const drw = document.getElementById("audit-drawer");
+      drw.classList.toggle("open");
+    }
+
+    async function buildRemediatedDocxBlob() {
+      const patchedEntries = buildPatchedDocxEntriesMap();
+      return await writeZipArchive(patchedEntries);
     }
 
     async function exportRemediatedFile() {
       const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
       const evalRes = evaluateActiveChecks();
-      const suffix = evalRes.allPassed ? "_ADA" : "_DRAFT_PARTIAL";
+      const suffix = evalRes.allPassed ? "_Remediated" : "_Draft_Unconfirmed";
 
       if (state.mode === "html") {
-        const outHtml = await buildRemediatedHtmlString();
+        const outHtml = buildRemediatedHtmlString();
         triggerDownload(new Blob([outHtml], { type: "text/html;charset=utf-8" }), `${stem}${suffix}.html`);
         return;
       }
@@ -1791,16 +2150,17 @@
     function downloadAuditReceipt() {
       const evalRes = evaluateActiveChecks();
       const receipt = {
-        tool: "ada-platform Browser Workbench (Zero-Server SharePoint/OneDrive Edition)",
+        tool: "ada-platform Browser Pre-Flight Workbench",
+        scope_disclaimer: "Automated pre-flight checks verify 10 structural, contrast, and tag rules on the exported file. Substantive chart meaning, decorative intent, and reading order require human author confirmation.",
         timestamp: new Date().toISOString(),
         file: state.fileName,
         is_sample_demo: state.isSampleDemo,
         document_title: state.docTitle,
         language: state.docLang,
-        verification_summary: {
-          passed_checks: evalRes.passedCount,
+        preflight_verification: {
+          verified_checks: evalRes.passedCount,
           total_checks: evalRes.totalChecks,
-          all_checks_passed: evalRes.allPassed,
+          all_preflight_checks_verified: evalRes.allPassed,
           checks: evalRes.checks
         },
         mechanical_rules_enabled: state.mech,
@@ -1808,6 +2168,7 @@
           name: i.name,
           location: i.location,
           decorative: i.decorative,
+          author_confirmed: i.reviewed,
           alt_text: i.altText,
           char_length: (i.altText || "").length,
           max_ceiling: 141
@@ -1817,7 +2178,7 @@
         human_reviewed_links: state.weakLinks
       };
       const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
-      triggerDownload(new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" }), `${stem}_ADA_Audit.json`);
+      triggerDownload(new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" }), `${stem}_PreFlight_Log.json`);
     }
 
     function triggerDownload(blob, filename) {
