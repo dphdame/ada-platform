@@ -360,13 +360,26 @@
 
     <section class="ed-intake-strip" aria-label="Document file selection">
       <div class="ed-dropzone">
-        <label for="file-input" class="ed-file-label">Open a Word (.docx), Slide Deck (.pptx), LaTeX (.tex), HTML (.html), or PDF (.pdf) file &rarr;</label>
+        <label for="file-input" class="ed-file-label">Open or drop a Word (.docx), PowerPoint / Canva Deck (.pptx), LaTeX (.tex), HTML (.html), or PDF (.pdf) &rarr;</label>
         <input type="file" id="file-input" multiple accept=".docx,.pptx,.tex,.html,.htm,.pdf" style="display: none;" onchange="handleFileUpload(this.files)">
-        <span>or drag and drop (drop <code>.pdf</code> with <code>.tex</code> / <code>.pptx</code> / <code>.docx</code> to pair diagnostics)</span>
+        <span>(Drop <code>.pdf</code> alongside <code>.pptx</code> / <code>.tex</code> / <code>.docx</code> to pair PDF tag diagnostics)</span>
       </div>
-      <div style="display: flex; gap: 16px; align-items: center;">
+      <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
         <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleDocx()">Sample Word (.docx)</button>
+        <button type="button" class="ed-text-btn" onclick="loadBuiltInSamplePptx()">Sample Slides / Canva (.pptx)</button>
         <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleTex()">Sample LaTeX (.tex)</button>
+      </div>
+    </section>
+
+    <section style="padding: 0 0 18px 0; border-bottom: 1px solid var(--ui-hairline); margin-bottom: 18px; font-size: 13px; color: var(--ui-ink-muted); line-height: 1.5;" aria-label="Canva, PowerPoint, and LaTeX source instructions">
+      <div>
+        <strong style="color: var(--ui-navy);">PowerPoint &amp; Canva Users (<code>.pptx</code>):</strong>
+        You can drop any <code>.pptx</code> slide deck directly onto this page.
+        <strong>Designing in Canva?</strong> In Canva, click <strong>Share &rarr; Download &rarr; File type: Microsoft PowerPoint (<code>.pptx</code>)</strong> (or <code>.docx</code> for Canva Docs) instead of exporting a flattened Canva PDF, then drop that <code>.pptx</code> here. Use <em>Stage all images as candidate decorative</em> below to silence Canva&rsquo;s split decorative icons/shapes, confirm 1-sentence alt text on actual charts, download <code>_Remediated.pptx</code>, and save as a tagged PDF in PowerPoint (<em>Save As &rarr; PDF</em> with <em>&ldquo;Document structure tags for accessibility&rdquo;</em> enabled).
+      </div>
+      <div style="margin-top: 4px;">
+        <strong style="color: var(--ui-navy);">LaTeX Users (<code>.tex</code> + optional <code>.pdf</code>):</strong>
+        Drop your <code>.tex</code> source (with or without its compiled <code>.pdf</code>) to inject <code>\DocumentMetadata{pdfstandard=ua-2}</code>, write <code>\includegraphics[alt={...}]</code> tags, fix <code>\definecolor</code> contrast, and download <code>_Remediated.tex</code> for LuaLaTeX / Overleaf.
       </div>
     </section>
 
@@ -771,6 +784,62 @@
       document.getElementById("batch-all-decorative").checked = false;
       state.zipEntries = await readZipEntries(bytes.buffer);
       inspectDocxArchive(state.zipEntries);
+      renderWorkbench();
+    }
+
+    async function loadBuiltInSamplePptx() {
+      const bin = atob(SAMPLE_DOCX_B64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const docxEntries = await readZipEntries(bytes.buffer);
+      const chartPng = docxEntries.get("word/media/image1.png");
+
+      const encoder = new TextEncoder();
+      const pptxEntries = new Map();
+      pptxEntries.set("docProps/core.xml", encoder.encode(
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
+        '<dc:title></dc:title></cp:coreProperties>'
+      ));
+      pptxEntries.set("ppt/slides/_rels/slide1.xml.rels", encoder.encode(
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://healthpolicy.ucla.edu/our-work/askchis" TargetMode="External"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>' +
+        '</Relationships>'
+      ));
+      if (chartPng) {
+        pptxEntries.set("ppt/media/image1.png", chartPng);
+      }
+      pptxEntries.set("ppt/slides/slide1.xml", encoder.encode(
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+        '<p:cSld><p:spTree>' +
+        '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>' +
+        '<p:txBody><a:p><a:r><a:rPr/><a:t>Community Clinic Medi-Cal Renewal Deck (Canva Export)</a:t></a:r></a:p></p:txBody></p:sp>' +
+        '<p:sp><p:nvSpPr><p:cNvPr id="3" name="Subtitle 2"/><p:nvPr/></p:nvSpPr>' +
+        '<p:txBody><a:p><a:pPr algn="just"/>' +
+        '<a:r><a:rPr><a:srgbClr val="E76F51"/></a:rPr><a:t>see highlighted district callout</a:t></a:r>' +
+        '<a:r><a:rPr><a:hlinkClick r:id="rId1"/></a:rPr><a:t>click here</a:t></a:r>' +
+        '</a:p></p:txBody></p:sp>' +
+        '<p:pic><p:nvPicPr><p:cNvPr id="4" name="Canva_Chart_Group_1" descr=""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +
+        '<p:blipFill><a:blip r:embed="rId2"/></p:blipFill><p:spPr/></p:pic>' +
+        '<p:pic><p:nvPicPr><p:cNvPr id="5" name="Canva_Decorative_Shape_14" descr=""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>' +
+        '<p:blipFill><a:blip r:embed="rId2"/></p:blipFill><p:spPr/></p:pic>' +
+        '<p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tblPr firstRow="0"/>' +
+        '<a:tr><a:tc><a:txBody><a:p><a:r><a:rPr/><a:t>Clinic Hub</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:rPr/><a:t>Q3 Renewals</a:t></a:r></a:p></a:txBody></a:tc></a:tr>' +
+        '<a:tr><a:tc><a:txBody><a:p><a:r><a:rPr/><a:t>East Valley</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:rPr/><a:t></a:t></a:r></a:p></a:txBody></a:tc></a:tr>' +
+        '</a:tbl></a:graphicData></a:graphic></p:graphicFrame>' +
+        '</p:spTree></p:cSld></p:sld>'
+      ));
+
+      state.mode = "pptx";
+      state.isSampleDemo = true;
+      state.fileName = "canva_community_deck.pptx";
+      state.pdfReport = null;
+      document.getElementById("batch-all-decorative").checked = false;
+      state.zipEntries = pptxEntries;
+      inspectPptxArchive(state.zipEntries);
       renderWorkbench();
     }
 
