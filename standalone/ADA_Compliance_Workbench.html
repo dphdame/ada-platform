@@ -353,20 +353,24 @@
         <span style="color: var(--ui-ink-muted);">|</span>
         <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">7 of 10 Pre-Flight Checks Verified</span>
         <button type="button" class="ed-btn-secondary" id="btn-download-json" onclick="downloadAuditReceipt()">Pre-Flight Log (.json)</button>
-        <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile()">Download Remediated .DOCX &rarr;</button>
+        <button type="button" class="ed-btn-secondary" id="btn-save-as" onclick="exportRemediatedFile(true)" title="Open native folder save dialog to save or overwrite in place">Save As&hellip;</button>
+        <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile(false)">Download Remediated .DOCX &rarr;</button>
       </div>
     </header>
 
     <section class="ed-intake-strip" aria-label="Document file selection">
       <div class="ed-dropzone">
-        <label for="file-input" class="ed-file-label">Open a Word (.docx) or Drupal HTML (.html) file from your computer / OneDrive &rarr;</label>
-        <input type="file" id="file-input" accept=".docx,.html,.htm" style="display: none;" onchange="handleFileUpload(this.files[0])">
-        <span>or drag and drop anywhere on this page</span>
+        <label for="file-input" class="ed-file-label">Open a Word (.docx), Slide Deck (.pptx), LaTeX (.tex), HTML (.html), or PDF (.pdf) file &rarr;</label>
+        <input type="file" id="file-input" multiple accept=".docx,.pptx,.tex,.html,.htm,.pdf" style="display: none;" onchange="handleFileUpload(this.files)">
+        <span>or drag and drop (drop <code>.pdf</code> with <code>.tex</code> / <code>.pptx</code> / <code>.docx</code> to pair diagnostics)</span>
       </div>
-      <div>
-        <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleDocx()">Reload Sample Demonstration Brief (draft_brief.docx)</button>
+      <div style="display: flex; gap: 16px; align-items: center;">
+        <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleDocx()">Sample Word (.docx)</button>
+        <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleTex()">Sample LaTeX (.tex)</button>
       </div>
     </section>
+
+    <div id="pdf-diagnostic-banner" style="display: none;"></div>
 
     <section class="ed-ledger-block" aria-label="Automated mechanical fixes">
       <div class="ed-ledger-top">
@@ -523,7 +527,13 @@
         }
       }
       if (!candidate && nearbyCaption && !FILENAME_ALT_RE.test(nearbyCaption)) {
-        candidate = nearbyCaption.replace(REDUNDANT_PREFIX_RE, "").trim();
+        candidate = nearbyCaption
+          .replace(/^(?:figure|fig\.?|chart|exhibit)\s*\d*\s*[:.\-–—]\s*/i, "")
+          .replace(REDUNDANT_PREFIX_RE, "")
+          .trim();
+        if (candidate.length > 0) {
+          candidate = candidate.charAt(0).toUpperCase() + candidate.slice(1);
+        }
       }
       if (candidate.length > 141) {
         candidate = candidate.slice(0, 138).trim() + "...";
@@ -682,6 +692,40 @@
       });
     }
 
+    const SAMPLE_TEX_SOURCE = [
+      "\\documentclass[11pt]{article}",
+      "\\usepackage{graphicx}",
+      "\\usepackage{xcolor}",
+      "\\usepackage{hyperref}",
+      "\\usepackage{ragged2e}",
+      "\\definecolor{accentOrange}{HTML}{E76F51}",
+      "\\title{Behavioral Health Equity Policy Brief (FY 2026)}",
+      "\\author{Public Health Department}",
+      "\\begin{document}",
+      "\\maketitle",
+      "\\justifying",
+      "\\section{Executive Summary}",
+      "District outreach teams expanded language-concordant clinic hours; {\\color{accentOrange}see highlighted district notes}. For underlying survey methodology, \\href{https://healthpolicy.ucla.edu/our-work/askchis}{click here}.",
+      "",
+      "\\begin{figure}[htbp]",
+      "  \\centering",
+      "  \\includegraphics[width=0.8\\textwidth]{renewal_chart.png}",
+      "  \\caption{Figure 1: District 2 Medi-Cal clinic renewals rose 34 percent in Q3.}",
+      "\\end{figure}",
+      "",
+      "\\includegraphics[width=0.25\\textwidth]{section_divider.png}",
+      "",
+      "\\noindent\\textbf{Key Recommendations for \\href{https://sccgov.org/clinics}{Clinic Hours} (\\texttt{FY26})}",
+      "",
+      "\\begin{tabular}{l l r}",
+      "Clinic Site & Service Tier & Q3 Renewals \\\\",
+      "\\hline",
+      "East Valley Clinic & Tier 1 & 1,420 \\\\",
+      "South County Hub &  & 980 \\\\",
+      "\\end{tabular}",
+      "\\end{document}"
+    ].join("\n");
+
     // Application State
     let state = {
       mode: "docx",
@@ -694,6 +738,8 @@
       blankCellToken: "NA",
       zipEntries: null,
       htmlDoc: null,
+      texRaw: "",
+      pdfReport: null,
       hasH1: true,
       hasMultipleH1: false,
       hasHeadingSkip: false,
@@ -721,28 +767,70 @@
       state.mode = "docx";
       state.isSampleDemo = true;
       state.fileName = "draft_brief.docx";
+      state.pdfReport = null;
       document.getElementById("batch-all-decorative").checked = false;
       state.zipEntries = await readZipEntries(bytes.buffer);
       inspectDocxArchive(state.zipEntries);
       renderWorkbench();
     }
 
-    async function handleFileUpload(file) {
-      if (!file) return;
-      state.fileName = file.name;
-      state.isSampleDemo = false;
+    async function loadBuiltInSampleTex() {
+      state.mode = "tex";
+      state.isSampleDemo = true;
+      state.fileName = "policy_brief.tex";
+      state.pdfReport = null;
       document.getElementById("batch-all-decorative").checked = false;
-      const lower = file.name.toLowerCase();
+      inspectTexDocument(SAMPLE_TEX_SOURCE);
+      renderWorkbench();
+    }
 
-      if (lower.endsWith(".html") || lower.endsWith(".htm")) {
-        state.mode = "html";
-        const rawHtml = await file.text();
-        inspectHtmlDocument(rawHtml);
-      } else if (lower.endsWith(".docx")) {
-        state.mode = "docx";
-        const buf = await file.arrayBuffer();
-        state.zipEntries = await readZipEntries(buf);
-        inspectDocxArchive(state.zipEntries);
+    async function handleFileUpload(fileOrList) {
+      if (!fileOrList) return;
+      const files = (fileOrList instanceof File) ? [fileOrList] : Array.from(fileOrList);
+      if (files.length === 0) return;
+
+      const pdfFile = files.find(f => f.name.toLowerCase().endsWith(".pdf"));
+      const editableFile = files.find(f => /\.(docx|pptx|tex|html|htm)$/i.test(f.name));
+
+      if (pdfFile) {
+        const pdfBuf = await pdfFile.arrayBuffer();
+        state.pdfReport = inspectPdfBinary(new Uint8Array(pdfBuf), pdfFile.name);
+      } else if (editableFile) {
+        state.pdfReport = null;
+      }
+
+      const file = editableFile || pdfFile;
+      if (!file) return;
+
+      if (editableFile) {
+        state.fileName = editableFile.name;
+        state.isSampleDemo = false;
+        document.getElementById("batch-all-decorative").checked = false;
+        const lower = editableFile.name.toLowerCase();
+
+        if (lower.endsWith(".html") || lower.endsWith(".htm")) {
+          state.mode = "html";
+          const rawHtml = await editableFile.text();
+          inspectHtmlDocument(rawHtml);
+        } else if (lower.endsWith(".docx")) {
+          state.mode = "docx";
+          const buf = await editableFile.arrayBuffer();
+          state.zipEntries = await readZipEntries(buf);
+          inspectDocxArchive(state.zipEntries);
+        } else if (lower.endsWith(".pptx")) {
+          state.mode = "pptx";
+          const buf = await editableFile.arrayBuffer();
+          state.zipEntries = await readZipEntries(buf);
+          inspectPptxArchive(state.zipEntries);
+        } else if (lower.endsWith(".tex")) {
+          state.mode = "tex";
+          const rawTex = await editableFile.text();
+          inspectTexDocument(rawTex);
+        }
+      } else if (pdfFile) {
+        // Standalone PDF uploaded: display PDF tag & producer diagnostics
+        state.fileName = pdfFile.name;
+        state.isSampleDemo = false;
       }
       renderWorkbench();
     }
@@ -1120,6 +1208,397 @@
       state.weakLinks = links;
     }
 
+    function inspectPdfBinary(bytes, pdfFileName) {
+      const raw = new TextDecoder("latin1").decode(bytes);
+      const hasStructTree = /\/StructTreeRoot\b/.test(raw);
+      const hasMarked = /\/Marked\s+true\b/i.test(raw) || hasStructTree;
+      const langMatch = raw.match(/\/Lang\s*\(\s*([^)]+)\s*\)/i);
+      const lang = langMatch ? langMatch[1].trim() : "";
+      const hasDisplayDocTitle = /\/DisplayDocTitle\s+true\b/i.test(raw);
+      const figMatches = raw.match(/\/Figure\b/g);
+      const figureCount = figMatches ? figMatches.length : 0;
+      const altMatches = raw.match(/\/Alt\b/g);
+      const altCount = altMatches ? altMatches.length : 0;
+
+      let producerApp = "PDF Generator";
+      let recommendedSource = "source (.tex, .pptx, or .docx)";
+      if (/Canva/i.test(raw)) {
+        producerApp = "Canva";
+        recommendedSource = "Canva Export -> PowerPoint (.pptx) or Word (.docx)";
+      } else if (/PowerPoint|Microsoft.*Presentation|Office.*Presentation/i.test(raw)) {
+        producerApp = "Microsoft PowerPoint";
+        recommendedSource = "PowerPoint Slide Deck (.pptx)";
+      } else if (/LuaTeX|pdfTeX|XeTeX|LaTeX|TeX\s+Live/i.test(raw)) {
+        producerApp = "LaTeX / TeX";
+        recommendedSource = "LaTeX Source (.tex)";
+      } else if (/Microsoft.*Word/i.test(raw)) {
+        producerApp = "Microsoft Word";
+        recommendedSource = "Word Document (.docx)";
+      }
+
+      return {
+        fileName: pdfFileName,
+        producerApp,
+        recommendedSource,
+        hasStructTree,
+        hasMarked,
+        lang,
+        hasDisplayDocTitle,
+        figureCount,
+        altCount
+      };
+    }
+
+    function inspectTexDocument(rawTex) {
+      state.texRaw = rawTex;
+      const titleMatch = rawTex.match(/\\title\{([^}]*)\}/);
+      const secMatch = rawTex.match(/\\section\*?\{([^}]*)\}/);
+      state.coreTitleOrig = titleMatch ? titleMatch[1].trim() : "";
+      state.docTitle = state.coreTitleOrig || (secMatch ? secMatch[1].trim() : state.fileName.replace(/\.tex$/i, "").replace(/_/g, " "));
+      document.getElementById("meta-title").value = state.docTitle;
+
+      const docMetaLang = rawTex.match(/\\DocumentMetadata\s*\{[\s\S]*?lang\s*=\s*([a-zA-Z0-9_-]+)/);
+      if (docMetaLang && docMetaLang[1]) {
+        state.docLang = docMetaLang[1].trim();
+        document.getElementById("meta-lang").value = state.docLang;
+      }
+
+      state.hasH1 = Boolean(titleMatch || secMatch);
+      state.hasMultipleH1 = false;
+      const hasSubSub = /\\subsubsection\*?\{/.test(rawTex);
+      const hasSub = /\\subsection\*?\{/.test(rawTex);
+      state.hasHeadingSkip = hasSubSub && !hasSub;
+
+      // 1. Extract \includegraphics[opts]{path} and pair with enclosing figure \caption{...}
+      const images = [];
+      const igRegex = /\\includegraphics(?:\s*\[([^\]]*)\])?\s*\{([^}]+)\}/g;
+      let m;
+      let imgIdx = 0;
+      while ((m = igRegex.exec(rawTex)) !== null) {
+        const opts = m[1] || "";
+        const imgPath = m[2].trim();
+        const matchPos = m.index;
+        const altMatch = opts.match(/(?:^|,)\s*alt\s*=\s*(?:\{([^}]*)\}|([^,\]]*))/);
+        const rawAlt = altMatch ? ((altMatch[1] !== undefined ? altMatch[1] : altMatch[2]) || "").trim() : "";
+        const hasArtifact = /(?:^|,)\s*(?:artifact|decorative)(?:\s*=\s*true)?(?:\s*,|\s*$)/i.test(opts);
+        const isDec = hasArtifact || (altMatch !== null && rawAlt === "");
+
+        // Look for nearby \caption{...} within 350 chars after \includegraphics
+        const windowAfter = rawTex.slice(matchPos, matchPos + 400);
+        const capMatch = windowAfter.match(/\\caption\{([^}]*)\}/);
+        const nearbyCaption = capMatch ? capMatch[1].trim() : "";
+
+        const cleanSuggested = suggestCleanAltText(rawAlt, nearbyCaption);
+        const initialAlt = isDec ? "" : rawAlt;
+        const initiallyReviewed = hasArtifact || (!isDec && isAltTextStructurallyClean(initialAlt));
+        images.push({
+          id: imgIdx + 1,
+          igIndex: imgIdx,
+          name: imgPath,
+          location: `LATEX FIGURE ${imgIdx + 1}`,
+          caption: nearbyCaption || imgPath,
+          imgUrl: "",
+          altText: initialAlt,
+          preservedAlt: initialAlt || cleanSuggested,
+          suggestedAlt: cleanSuggested,
+          decorative: isDec,
+          reviewed: initiallyReviewed
+        });
+        imgIdx++;
+      }
+
+      // 2. Extract low-contrast \definecolor{name}{HTML}{HEX}
+      const contrastItems = [];
+      const colRegex = /\\definecolor\{([^}]+)\}\{HTML\}\{([0-9A-Fa-f]{6})\}/g;
+      let cm;
+      let colIdx = 0;
+      while ((cm = colRegex.exec(rawTex)) !== null) {
+        const colName = cm[1].trim();
+        const hexVal = "#" + cm[2].toUpperCase();
+        const ratio = contrastRatio(hexVal, "#FFFFFF");
+        if (ratio < 4.5) {
+          contrastItems.push({
+            id: `tex_col_${colIdx}`,
+            colName: colName,
+            location: `\\definecolor{${colName}}`,
+            sampleText: colName,
+            origHex: hexVal,
+            bgHex: "#FFFFFF",
+            origRatio: ratio,
+            requiredRatio: 4.5,
+            selectedHex: hexVal,
+            selectedRatio: ratio
+          });
+          colIdx++;
+        }
+      }
+
+      // 3. Extract standalone bold fake headings (\noindent\textbf{...} or standalone \textbf{...})
+      const headingItems = [];
+      const lines = rawTex.split(/\r?\n/);
+      let hIdx = 0;
+      lines.forEach((line, lineIdx) => {
+        const trimmed = line.trim();
+        const bfMatch = trimmed.match(/^(?:\\noindent\s*)?\\textbf\{(.+)\}$/);
+        if (bfMatch && trimmed.length < 140) {
+          const innerContent = bfMatch[1].trim();
+          headingItems.push({
+            id: `tex_h_${hIdx}`,
+            lineIndex: lineIdx,
+            innerTex: innerContent,
+            location: `LATEX LINE ${lineIdx + 1} (\\textbf)`,
+            textPreview: innerContent,
+            currentStyle: "\\textbf{...}",
+            selectedStyle: "Normal",
+            suggestedStyle: "Heading2",
+            reviewed: false,
+            reason: "Standalone bold LaTeX line may be acting as an untagged section heading"
+          });
+          hIdx++;
+        }
+      });
+
+      // 4. Extract weak \href{url}{label} links
+      const weakLinks = [];
+      const hrefRegex = /\\href\{([^}]+)\}\{([^}]+)\}/g;
+      let lm;
+      let lIdx = 0;
+      while ((lm = hrefRegex.exec(rawTex)) !== null) {
+        const url = lm[1].trim();
+        const label = lm[2].trim();
+        if (WEAK_LINK_RE.test(label) || /^https?:\/\//i.test(label)) {
+          const suggested = suggestDescriptiveLinkText(label, url);
+          weakLinks.push({
+            id: weakLinks.length + 1,
+            hrefIndex: lIdx,
+            location: `LATEX \\href ${lIdx + 1}`,
+            oldText: label,
+            targetUrl: url,
+            suggestedText: suggested,
+            newText: label,
+            reviewed: false
+          });
+        }
+        lIdx++;
+      }
+
+      // 5. Tables & alignment in LaTeX
+      const tabBlocks = rawTex.match(/\\begin\{(?:tabular|tabularx|longtable)\}[\s\S]*?\\end\{(?:tabular|tabularx|longtable)\}/g) || [];
+      let blankCellsCount = 0;
+      const hasMerged = /\\(?:multicolumn|multirow)\b/.test(rawTex);
+      tabBlocks.forEach(tb => {
+        const emptyMid = tb.match(/&\s*&/g);
+        const emptyEnd = tb.match(/&\s*\\\\/g);
+        if (emptyMid) blankCellsCount += emptyMid.length;
+        if (emptyEnd) blankCellsCount += emptyEnd.length;
+      });
+
+      const justMatches = rawTex.match(/\\justifying\b/g);
+      state.tablesCount = tabBlocks.length;
+      state.tablesMissingHeader = 0;
+      state.hasMergedTableCells = hasMerged;
+      state.blankCellsCount = blankCellsCount;
+      state.justifiedCount = justMatches ? justMatches.length : (!/\\raggedright\b/.test(rawTex) ? 1 : 0);
+      state.images = images;
+      state.contrastItems = contrastItems;
+      state.headingItems = headingItems;
+      state.weakLinks = weakLinks;
+    }
+
+    function inspectPptxArchive(entries) {
+      const decoder = new TextDecoder("utf-8");
+      const parser = new DOMParser();
+
+      let coreTitle = "";
+      if (entries.has("docProps/core.xml")) {
+        const coreDoc = parser.parseFromString(decoder.decode(entries.get("docProps/core.xml")), "application/xml");
+        const titleEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
+        if (titleEl) coreTitle = (titleEl.textContent || "").trim();
+      }
+      state.coreTitleOrig = coreTitle;
+
+      const slideNames = Array.from(entries.keys())
+        .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+          const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+          return na - nb;
+        });
+
+      let deckH1 = "";
+      let slidesMissingTitle = 0;
+      let justifiedCount = 0;
+      let tablesCount = 0;
+      let tablesMissingHeader = 0;
+      let blankCellsCount = 0;
+      let hasMergedTableCells = false;
+      const images = [];
+      const contrastItems = [];
+      const headingItems = [];
+      const weakLinks = [];
+
+      slideNames.forEach((slidePath, sIdx) => {
+        const slideNum = sIdx + 1;
+        const slideXml = parser.parseFromString(decoder.decode(entries.get(slidePath)), "application/xml");
+        const relPath = `ppt/slides/_rels/slide${slideNum}.xml.rels`;
+        const relMap = new Map();
+        if (entries.has(relPath)) {
+          const relXml = parser.parseFromString(decoder.decode(entries.get(relPath)), "application/xml");
+          Array.from(relXml.getElementsByTagName("Relationship")).forEach(r => {
+            relMap.set(r.getAttribute("Id"), r.getAttribute("Target"));
+          });
+        }
+
+        // Check slide title placeholder
+        let slideTitle = "";
+        Array.from(slideXml.getElementsByTagNameNS("*", "sp")).forEach(sp => {
+          const ph = sp.getElementsByTagNameNS("*", "ph")[0];
+          const phType = ph ? (ph.getAttribute("type") || "").toLowerCase() : "";
+          if (phType === "title" || phType === "ctrtitle") {
+            const t = Array.from(sp.getElementsByTagNameNS("*", "t")).map(el => el.textContent || "").join("").trim();
+            if (t && !slideTitle) slideTitle = t;
+          }
+        });
+        if (!slideTitle) {
+          const firstSp = slideXml.getElementsByTagNameNS("*", "sp")[0];
+          if (firstSp) {
+            slideTitle = Array.from(firstSp.getElementsByTagNameNS("*", "t")).map(el => el.textContent || "").join("").trim();
+          }
+        }
+        if (slideNum === 1 && slideTitle) deckH1 = slideTitle;
+        if (!slideTitle) slidesMissingTitle++;
+
+        // Paragraphs & runs
+        Array.from(slideXml.getElementsByTagNameNS("*", "p")).forEach(p => {
+          const pPr = p.getElementsByTagNameNS("*", "pPr")[0];
+          if (pPr && (pPr.getAttribute("algn") || "").toLowerCase() === "just") justifiedCount++;
+        });
+
+        Array.from(slideXml.getElementsByTagNameNS("*", "r")).forEach((r, rIdx) => {
+          const rText = Array.from(r.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+          if (!rText) return;
+          const rPr = r.getElementsByTagNameNS("*", "rPr")[0];
+          if (rPr) {
+            const srgb = rPr.getElementsByTagNameNS("*", "srgbClr")[0];
+            if (srgb) {
+              const val = (srgb.getAttribute("val") || "").toUpperCase();
+              if (/^[0-9A-F]{6}$/.test(val)) {
+                const fgHex = "#" + val;
+                const ratio = contrastRatio(fgHex, "#FFFFFF");
+                if (ratio < 4.5) {
+                  contrastItems.push({
+                    id: `s${slideNum}_r${rIdx}`,
+                    slidePath: slidePath,
+                    runIndex: rIdx,
+                    location: `SLIDE ${slideNum} (RUN ${rIdx + 1})`,
+                    sampleText: rText.slice(0, 48),
+                    origHex: fgHex,
+                    bgHex: "#FFFFFF",
+                    origRatio: ratio,
+                    requiredRatio: 4.5,
+                    selectedHex: fgHex,
+                    selectedRatio: ratio
+                  });
+                }
+              }
+            }
+            const hlink = rPr.getElementsByTagNameNS("*", "hlinkClick")[0];
+            if (hlink && (WEAK_LINK_RE.test(rText) || /^https?:\/\//i.test(rText))) {
+              const rId = hlink.getAttribute("r:id") || hlink.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+              const targetUrl = relMap.get(rId) || "";
+              const suggested = suggestDescriptiveLinkText(rText, targetUrl);
+              weakLinks.push({
+                id: weakLinks.length + 1,
+                slidePath: slidePath,
+                runIndex: rIdx,
+                location: `SLIDE ${slideNum} LINK`,
+                oldText: rText,
+                targetUrl: targetUrl,
+                suggestedText: suggested,
+                newText: rText,
+                reviewed: false
+              });
+            }
+          }
+        });
+
+        // Pictures (<p:pic>)
+        Array.from(slideXml.getElementsByTagNameNS("*", "pic")).forEach((pic, picIdx) => {
+          const cNvPr = pic.getElementsByTagNameNS("*", "cNvPr")[0];
+          const descr = cNvPr ? (cNvPr.getAttribute("descr") || "") : "";
+          const name = cNvPr ? (cNvPr.getAttribute("name") || `Slide ${slideNum} Image ${picIdx + 1}`) : `Slide ${slideNum} Image ${picIdx + 1}`;
+          const decEl = pic.getElementsByTagNameNS("*", "decorative")[0];
+          const hasExplicitDecTag = decEl ? (decEl.getAttribute("val") === "1" || decEl.getAttribute("val") === "true") : false;
+          const isDec = hasExplicitDecTag || descr.trim().toLowerCase() === "decorative";
+
+          let imgUrl = "";
+          const blip = pic.getElementsByTagNameNS("*", "blip")[0];
+          if (blip) {
+            const embedId = blip.getAttribute("r:embed") || blip.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "embed");
+            const target = relMap.get(embedId);
+            if (target) {
+              const mediaKey = target.replace(/^\.\.\//, "ppt/");
+              if (entries.has(mediaKey)) {
+                imgUrl = URL.createObjectURL(new Blob([entries.get(mediaKey)]));
+              }
+            }
+          }
+
+          const cleanSuggested = suggestCleanAltText(descr, slideTitle ? `${slideTitle} — ${name}` : name);
+          const initialAlt = isDec ? "" : descr;
+          const initiallyReviewed = hasExplicitDecTag || (!isDec && isAltTextStructurallyClean(initialAlt));
+          images.push({
+            id: images.length + 1,
+            slidePath: slidePath,
+            picIndex: picIdx,
+            name: name.toUpperCase(),
+            location: `SLIDE ${slideNum}`,
+            caption: slideTitle ? `Slide ${slideNum}: ${slideTitle}` : name,
+            imgUrl: imgUrl,
+            altText: initialAlt,
+            preservedAlt: initialAlt || cleanSuggested,
+            suggestedAlt: cleanSuggested,
+            decorative: isDec,
+            reviewed: initiallyReviewed
+          });
+        });
+
+        // Tables (<a:tbl>)
+        Array.from(slideXml.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
+          tablesCount++;
+          const tblPr = tbl.getElementsByTagNameNS("*", "tblPr")[0];
+          if (!tblPr || tblPr.getAttribute("firstRow") !== "1") tablesMissingHeader++;
+          const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
+          rows.forEach((r, rI) => {
+            Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
+              if (tc.getAttribute("gridSpan") || tc.getAttribute("rowSpan") || tc.getAttribute("hMerge") || tc.getAttribute("vMerge")) {
+                hasMergedTableCells = true;
+              }
+              if (rI > 0) {
+                const ct = Array.from(tc.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+                if (!ct) blankCellsCount++;
+              }
+            });
+          });
+        });
+      });
+
+      state.hasH1 = Boolean(deckH1);
+      state.hasMultipleH1 = false;
+      state.hasHeadingSkip = slidesMissingTitle > 0;
+      state.tablesCount = tablesCount;
+      state.tablesMissingHeader = tablesMissingHeader;
+      state.hasMergedTableCells = hasMergedTableCells;
+      state.blankCellsCount = blankCellsCount;
+      state.justifiedCount = justifiedCount;
+      state.docTitle = deckH1 || coreTitle || state.fileName.replace(/\.pptx$/i, "").replace(/_/g, " ");
+      document.getElementById("meta-title").value = state.docTitle;
+      state.images = images;
+      state.contrastItems = contrastItems;
+      state.headingItems = headingItems;
+      state.weakLinks = weakLinks;
+    }
+
     // =========================================================================
     // 5. Real Post-Export Artifact Validator & 10-Category Pre-Flight Evaluator
     // =========================================================================
@@ -1460,6 +1939,225 @@
       return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
     }
 
+    function buildRemediatedTexString() {
+      let tex = state.texRaw || "";
+      const targetLang = (state.docLang || "en-US").trim();
+
+      // 1. Patch \includegraphics[...]{...} with alt={...} or alt={},artifact
+      let igCounter = 0;
+      tex = tex.replace(/\\includegraphics(?:\s*\[([^\]]*)\])?\s*\{([^}]+)\}/g, (full, opts, imgPath) => {
+        const item = state.images.find(im => im.igIndex === igCounter);
+        igCounter++;
+        if (!item) return full;
+        let cleanOpts = (opts || "")
+          .replace(/(?:^|,)\s*alt\s*=\s*(?:\{[^}]*\}|[^,\]]*)/g, "")
+          .replace(/(?:^|,)\s*(?:artifact|decorative)(?:\s*=\s*true)?/gi, "")
+          .replace(/^,\s*|\s*,\s*$/g, "")
+          .trim();
+        const safeAlt = (item.altText || "").replace(/[{}]/g, "");
+        const newOptPart = item.decorative ? "alt={},artifact" : `alt={${safeAlt}}`;
+        const combinedOpts = cleanOpts ? `${cleanOpts},${newOptPart}` : newOptPart;
+        return `\\includegraphics[${combinedOpts}]{${imgPath}}`;
+      });
+
+      // 2. Patch low-contrast \definecolor{name}{HTML}{HEX}
+      state.contrastItems.forEach(cItem => {
+        if (!cItem.colName) return;
+        const newHex = cItem.selectedHex.replace("#", "").toUpperCase();
+        const escName = cItem.colName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(\\\\definecolor\\{${escName}\\}\\{HTML\\}\\{)[0-9A-Fa-f]{6}(\\})`, "g");
+        tex = tex.replace(re, `$1${newHex}$2`);
+      });
+
+      // 3. Patch standalone bold fake headings (\noindent\textbf{...} -> \subsection{...} or \subsubsection{...})
+      if (state.headingItems.length > 0) {
+        const lines = tex.split(/\r?\n/);
+        state.headingItems.forEach(hItem => {
+          if (hItem.lineIndex === undefined || hItem.selectedStyle === "Normal") return;
+          const cmd = hItem.selectedStyle === "Heading3" ? "\\subsubsection" : "\\subsection";
+          if (lines[hItem.lineIndex] !== undefined) {
+            lines[hItem.lineIndex] = `${cmd}{${hItem.innerTex}}`;
+          }
+        });
+        tex = lines.join("\n");
+      }
+
+      // 4. Patch weak \href{url}{label} links
+      let hrefCounter = 0;
+      tex = tex.replace(/\\href\{([^}]+)\}\{([^}]+)\}/g, (full, url, label) => {
+        const lk = state.weakLinks.find(l => l.hrefIndex === hrefCounter);
+        hrefCounter++;
+        if (!lk || !lk.newText) return full;
+        const safeLabel = lk.newText.replace(/[{}]/g, "");
+        return `\\href{${url}}{${safeLabel}}`;
+      });
+
+      // 5. Fill blank table cells (& & or & \\) inside tabular/tabularx/longtable
+      if (state.mech.fillBlankCells) {
+        const tok = state.blankCellToken || "NA";
+        tex = tex.replace(/(\\begin\{(?:tabular|tabularx|longtable)\}[\s\S]*?\\end\{(?:tabular|tabularx|longtable)\})/g, block => {
+          let updated = block;
+          while (/&\s*&/.test(updated)) {
+            updated = updated.replace(/&\s*&/g, `& ${tok} &`);
+          }
+          updated = updated.replace(/&\s*(\\\\)/g, `& ${tok} $1`);
+          return updated;
+        });
+      }
+
+      // 6. Left-align justified prose (\justifying -> \raggedright)
+      if (state.mech.leftAlign) {
+        tex = tex.replace(/\\justifying\b/g, "\\raggedright");
+        if (!/\\raggedright\b/.test(tex)) {
+          tex = tex.replace(/\\begin\{document\}/, "\\begin{document}\n\\raggedright");
+        }
+      }
+
+      // 7. Prepend/Sync \DocumentMetadata{lang=..., pdfstandard=ua-2, ...} and \title / \hypersetup
+      if (state.mech.syncTitle) {
+        const safeTitle = (state.docTitle || "").replace(/[{}]/g, "");
+        if (/\\title\{[^}]*\}/.test(tex)) {
+          tex = tex.replace(/\\title\{[^}]*\}/, `\\title{${safeTitle}}`);
+        } else {
+          tex = tex.replace(/\\begin\{document\}/, `\\title{${safeTitle}}\n\\begin{document}`);
+        }
+        const hyperBlock = `\\hypersetup{pdftitle={${safeTitle}},pdfdisplaydoctitle=true,pdflang={${targetLang}}}`;
+        if (/\\hypersetup\{[\s\S]*?\}/.test(tex)) {
+          tex = tex.replace(/\\hypersetup\{[\s\S]*?\}/, hyperBlock);
+        } else {
+          tex = tex.replace(/\\begin\{document\}/, `${hyperBlock}\n\\begin{document}`);
+        }
+      }
+
+      const metaBlock = [
+        "\\DocumentMetadata{",
+        `  lang=${targetLang || "en-US"},`,
+        "  pdfstandard=ua-2,",
+        "  pdfversion=2.0,",
+        "  testphase={phase-III,math,table,title}",
+        "}"
+      ].join("\n");
+
+      if (/\\DocumentMetadata\s*\{[\s\S]*?\}/.test(tex)) {
+        tex = tex.replace(/\\DocumentMetadata\s*\{[\s\S]*?\}/, metaBlock);
+      } else {
+        tex = metaBlock + "\n" + tex;
+      }
+
+      return tex;
+    }
+
+    function buildPatchedPptxEntriesMap() {
+      const clonedEntries = new Map(state.zipEntries);
+      const decoder = new TextDecoder("utf-8");
+      const parser = new DOMParser();
+      const serializer = new XMLSerializer();
+      const targetLang = (state.docLang || "en-US").trim();
+
+      const slideNames = Array.from(clonedEntries.keys())
+        .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k));
+
+      slideNames.forEach(slidePath => {
+        const slideXml = parser.parseFromString(decoder.decode(clonedEntries.get(slidePath)), "application/xml");
+
+        // 1. Patch pictures on this slide
+        const pics = Array.from(slideXml.getElementsByTagNameNS("*", "pic"));
+        state.images.filter(im => im.slidePath === slidePath).forEach(item => {
+          const pic = pics[item.picIndex];
+          if (!pic) return;
+          const cNvPr = pic.getElementsByTagNameNS("*", "cNvPr")[0];
+          if (cNvPr) {
+            cNvPr.setAttribute("descr", item.decorative ? "" : (item.altText || ""));
+            Array.from(cNvPr.getElementsByTagNameNS("*", "ext")).forEach(ext => {
+              if (ext.getElementsByTagNameNS("*", "decorative").length > 0 && ext.parentNode) {
+                ext.parentNode.removeChild(ext);
+              }
+            });
+            if (item.decorative) {
+              let extLst = cNvPr.getElementsByTagNameNS("*", "extLst")[0];
+              if (!extLst) {
+                extLst = slideXml.createElementNS("http://schemas.openxmlformats.org/drawingml/2006/main", "a:extLst");
+                cNvPr.appendChild(extLst);
+              }
+              const ext = slideXml.createElementNS("http://schemas.openxmlformats.org/drawingml/2006/main", "a:ext");
+              ext.setAttribute("uri", "{C183D7F6-B498-43B3-948B-1728B52AA6E4}");
+              const dec = slideXml.createElementNS("http://schemas.microsoft.com/office/drawing/2017/decorative", "adec:decorative");
+              dec.setAttribute("val", "1");
+              ext.appendChild(dec);
+              extLst.appendChild(ext);
+            }
+          }
+        });
+
+        // 2. Patch contrast runs & weak links on this slide
+        const runs = Array.from(slideXml.getElementsByTagNameNS("*", "r"));
+        state.contrastItems.filter(c => c.slidePath === slidePath).forEach(cItem => {
+          const r = runs[cItem.runIndex];
+          if (!r) return;
+          const srgb = r.getElementsByTagNameNS("*", "srgbClr")[0];
+          if (srgb) srgb.setAttribute("val", cItem.selectedHex.replace("#", "").toUpperCase());
+        });
+
+        state.weakLinks.filter(l => l.slidePath === slidePath).forEach(lk => {
+          const r = runs[lk.runIndex];
+          if (!r || !lk.newText) return;
+          const tEls = Array.from(r.getElementsByTagNameNS("*", "t"));
+          if (tEls.length > 0) {
+            tEls[0].textContent = lk.newText;
+            tEls.slice(1).forEach(e => { e.textContent = ""; });
+          }
+        });
+
+        // 3. Patch slide tables (firstRow="1" & blank cells -> "NA")
+        Array.from(slideXml.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
+          if (state.mech.tableHeaders) {
+            let tblPr = tbl.getElementsByTagNameNS("*", "tblPr")[0];
+            if (tblPr) tblPr.setAttribute("firstRow", "1");
+          }
+          if (state.mech.fillBlankCells) {
+            const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
+            rows.slice(1).forEach(r => {
+              Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
+                const tEls = Array.from(tc.getElementsByTagNameNS("*", "t"));
+                const txt = tEls.map(t => t.textContent || "").join("").trim();
+                if (!txt && tEls[0]) {
+                  tEls[0].textContent = state.blankCellToken || "NA";
+                }
+              });
+            });
+          }
+        });
+
+        // 4. Left-align justified slide paragraphs & set run language tags
+        if (state.mech.leftAlign) {
+          Array.from(slideXml.getElementsByTagNameNS("*", "pPr")).forEach(pPr => {
+            if ((pPr.getAttribute("algn") || "").toLowerCase() === "just") {
+              pPr.setAttribute("algn", "l");
+            }
+          });
+        }
+        if (targetLang) {
+          Array.from(slideXml.getElementsByTagNameNS("*", "rPr")).forEach(rPr => rPr.setAttribute("lang", targetLang));
+          Array.from(slideXml.getElementsByTagNameNS("*", "endParaRPr")).forEach(ePr => ePr.setAttribute("lang", targetLang));
+        }
+
+        clonedEntries.set(slidePath, serializer.serializeToString(slideXml));
+      });
+
+      if (state.mech.syncTitle && clonedEntries.has("docProps/core.xml")) {
+        const coreDoc = parser.parseFromString(decoder.decode(clonedEntries.get("docProps/core.xml")), "application/xml");
+        let titleEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
+        if (!titleEl) {
+          titleEl = coreDoc.createElementNS("http://purl.org/dc/elements/1.1/", "dc:title");
+          coreDoc.documentElement.appendChild(titleEl);
+        }
+        titleEl.textContent = state.docTitle;
+        clonedEntries.set("docProps/core.xml", serializer.serializeToString(coreDoc));
+      }
+
+      return clonedEntries;
+    }
+
     // Validate the ACTUAL patched output artifact (DOCX XML entries or HTML string) + author review status
     function evaluateActiveChecks() {
       let titleOk = false;
@@ -1641,6 +2339,116 @@
             if (!(cell.textContent || "").trim()) tableBlankCellsOk = false;
           });
         });
+      } else if (state.mode === "tex") {
+        const outTex = buildRemediatedTexString();
+        const tMatch = outTex.match(/\\title\{([^}]*)\}/);
+        const hTitle = outTex.match(/pdftitle=\{([^}]*)\}/);
+        titleOk = Boolean(tMatch && tMatch[1].trim().length > 0 && hTitle && hTitle[1].trim().length > 0);
+        langOk = /\\DocumentMetadata\s*\{[\s\S]*?lang\s*=\s*[a-zA-Z0-9_-]+/.test(outTex) && /\\DocumentMetadata\s*\{[\s\S]*?pdfstandard\s*=\s*ua-2/.test(outTex);
+        h1Ok = Boolean(tMatch || /\\section\*?\{[^}]+\}/.test(outTex));
+
+        const hasSubSub = /\\subsubsection\*?\{/.test(outTex);
+        const hasSub = /\\subsection\*?\{/.test(outTex);
+        const unpromotedBoldLines = outTex.split(/\r?\n/).filter(l => /^(?:\\noindent\s*)?\\textbf\{.+\}$/.test(l.trim())).length;
+        headingHierarchyOk = !(hasSubSub && !hasSub) && unpromotedBoldLines === 0;
+
+        const igMatches = Array.from(outTex.matchAll(/\\includegraphics(?:\s*\[([^\]]*)\])?\s*\{([^}]+)\}/g));
+        imagesStructOk = igMatches.every(m => {
+          const opts = m[1] || "";
+          const hasArtifact = /(?:^|,)\s*(?:artifact|decorative)/i.test(opts);
+          const altM = opts.match(/(?:^|,)\s*alt\s*=\s*\{([^}]*)\}/);
+          const altVal = altM ? altM[1].trim() : "";
+          if (hasArtifact) return altVal === "";
+          return isAltTextStructurallyClean(altVal);
+        });
+
+        const colMatches = Array.from(outTex.matchAll(/\\definecolor\{([^}]+)\}\{HTML\}\{([0-9A-Fa-f]{6})\}/g));
+        colMatches.forEach(cm => {
+          if (contrastRatio("#" + cm[2].toUpperCase(), "#FFFFFF") < 4.5) contrastOk = false;
+        });
+
+        const hrefMatches = Array.from(outTex.matchAll(/\\href\{([^}]+)\}\{([^}]+)\}/g));
+        hrefMatches.forEach(hm => {
+          const lt = hm[2].trim();
+          if (!lt || WEAK_LINK_RE.test(lt) || /^https?:\/\//i.test(lt)) linksStructOk = false;
+        });
+
+        tableHeadersOk = !/\\(?:multicolumn|multirow)\b/.test(outTex);
+        const tabBlocks = outTex.match(/\\begin\{(?:tabular|tabularx|longtable)\}[\s\S]*?\\end\{(?:tabular|tabularx|longtable)\}/g) || [];
+        tabBlocks.forEach(tb => {
+          if (/&\s*&/.test(tb) || /&\s*\\\\/.test(tb)) tableBlankCellsOk = false;
+        });
+        alignmentOk = !/\\justifying\b/.test(outTex) && /\\raggedright\b/.test(outTex);
+      } else if (state.mode === "pptx" && state.zipEntries) {
+        const patched = buildPatchedPptxEntriesMap();
+        const decoder = new TextDecoder("utf-8");
+        const decodeEntry = v => typeof v === "string" ? v : decoder.decode(v);
+        const parser = new DOMParser();
+
+        if (patched.has("docProps/core.xml")) {
+          const coreDoc = parser.parseFromString(decodeEntry(patched.get("docProps/core.xml")), "application/xml");
+          const tEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
+          titleOk = Boolean(tEl && (tEl.textContent || "").trim().length > 0);
+        }
+
+        const slideNames = Array.from(patched.keys()).filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k));
+        let allLangOk = slideNames.length > 0;
+        let allImagesOk = true;
+        let allSlidesTitled = slideNames.length > 0;
+
+        slideNames.forEach(sp => {
+          const sDoc = parser.parseFromString(decodeEntry(patched.get(sp)), "application/xml");
+          const rPrs = Array.from(sDoc.getElementsByTagNameNS("*", "rPr"));
+          if (rPrs.some(rPr => !(rPr.getAttribute("lang") || "").trim())) allLangOk = false;
+
+          const spTexts = Array.from(sDoc.getElementsByTagNameNS("*", "t")).map(t => (t.textContent || "").trim()).filter(Boolean);
+          if (spTexts.length === 0) allSlidesTitled = false;
+
+          Array.from(sDoc.getElementsByTagNameNS("*", "pic")).forEach(pic => {
+            const cNvPr = pic.getElementsByTagNameNS("*", "cNvPr")[0];
+            const descr = cNvPr ? (cNvPr.getAttribute("descr") || "") : "";
+            const decEl = pic.getElementsByTagNameNS("*", "decorative")[0];
+            const isDec = decEl && (decEl.getAttribute("val") === "1" || decEl.getAttribute("val") === "true");
+            if (isDec) {
+              if (descr !== "") allImagesOk = false;
+            } else if (!isAltTextStructurallyClean(descr)) {
+              allImagesOk = false;
+            }
+          });
+
+          Array.from(sDoc.getElementsByTagNameNS("*", "r")).forEach(r => {
+            const rt = Array.from(r.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+            if (!rt) return;
+            const srgb = r.getElementsByTagNameNS("*", "srgbClr")[0];
+            if (srgb) {
+              const val = (srgb.getAttribute("val") || "").toUpperCase();
+              if (/^[0-9A-F]{6}$/.test(val) && contrastRatio("#" + val, "#FFFFFF") < 4.5) contrastOk = false;
+            }
+            const hlink = r.getElementsByTagNameNS("*", "hlinkClick")[0];
+            if (hlink && (WEAK_LINK_RE.test(rt) || /^https?:\/\//i.test(rt))) linksStructOk = false;
+          });
+
+          Array.from(sDoc.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
+            const tblPr = tbl.getElementsByTagNameNS("*", "tblPr")[0];
+            if (!tblPr || tblPr.getAttribute("firstRow") !== "1") tableHeadersOk = false;
+            const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
+            rows.slice(1).forEach(r => {
+              Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
+                const ct = Array.from(tc.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+                if (!ct) tableBlankCellsOk = false;
+              });
+            });
+          });
+
+          Array.from(sDoc.getElementsByTagNameNS("*", "pPr")).forEach(pPr => {
+            if ((pPr.getAttribute("algn") || "").toLowerCase() === "just") alignmentOk = false;
+          });
+        });
+
+        langOk = allLangOk;
+        h1Ok = titleOk && allSlidesTitled;
+        headingHierarchyOk = allSlidesTitled;
+        imagesStructOk = allImagesOk;
       }
 
       // Require explicit author confirmation (reviewed === true) on meaning items!
@@ -1756,10 +2564,51 @@
     function renderWorkbench() {
       const titleSuffix = state.isSampleDemo ? " (Sample Demonstration File)" : "";
       document.getElementById("doc-title-heading").textContent = state.fileName + titleSuffix;
-      document.getElementById("surface-label").textContent = state.mode === "docx" ? "Word (.docx)" : "Drupal HTML (.html)";
-      document.getElementById("btn-download-main").innerHTML = state.mode === "docx"
-        ? "Download Remediated .DOCX &rarr;"
-        : "Download Remediated .HTML &rarr;";
+      const surfaceMap = {
+        docx: "Word (.docx)",
+        pptx: "Slides (.pptx)",
+        tex: "LaTeX (.tex)",
+        html: "Drupal HTML (.html)"
+      };
+      const extUpperMap = {
+        docx: ".DOCX",
+        pptx: ".PPTX",
+        tex: ".TEX",
+        html: ".HTML"
+      };
+      document.getElementById("surface-label").textContent = surfaceMap[state.mode] || "Word (.docx)";
+      document.getElementById("btn-download-main").innerHTML = `Download Remediated ${extUpperMap[state.mode] || ".DOCX"} &rarr;`;
+
+      const pdfBanner = document.getElementById("pdf-diagnostic-banner");
+      if (state.pdfReport) {
+        const rep = state.pdfReport;
+        const tagStatus = rep.hasStructTree ? "✓ Tagged (/StructTreeRoot)" : "✕ Untagged (Missing /StructTreeRoot)";
+        const langStatus = rep.lang ? `✓ /Lang (${escapeHtml(rep.lang)})` : "✕ Missing /Lang";
+        const titleStatus = rep.hasDisplayDocTitle ? "✓ /DisplayDocTitle true" : "✕ Missing /DisplayDocTitle";
+        const figStatus = `${rep.altCount} /Alt tags across ${rep.figureCount} /Figure objects`;
+        pdfBanner.style.display = "block";
+        pdfBanner.style.padding = "14px 0 18px 0";
+        pdfBanner.style.borderBottom = "1px solid var(--ui-hairline)";
+        pdfBanner.style.marginBottom = "20px";
+        pdfBanner.style.fontSize = "13.5px";
+        pdfBanner.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <strong style="color: var(--ui-navy);">PDF Binary Tag Inspection (${escapeHtml(rep.fileName)})</strong>
+              <span style="color: var(--ui-ink-muted);"> &middot; Detected Producer: <strong>${escapeHtml(rep.producerApp)}</strong></span>
+            </div>
+            <div style="font-family: ui-monospace, monospace; font-size: 12.5px; color: ${rep.hasStructTree && rep.lang ? "var(--ui-teal-verified)" : "var(--ui-rust-label)"};">
+              ${tagStatus} &middot; ${langStatus} &middot; ${titleStatus} &middot; ${escapeHtml(figStatus)}
+            </div>
+          </div>
+          <div style="color: var(--ui-ink-muted); margin-top: 6px;">
+            <strong>Source Remediation Rule:</strong> Compiled PDFs wipe out manual tag edits on rebuild. Drop or edit the <strong>${escapeHtml(rep.recommendedSource)}</strong> file here to remediate the source permanently and re-export.
+          </div>
+        `;
+      } else {
+        pdfBanner.style.display = "none";
+        pdfBanner.innerHTML = "";
+      }
 
       syncBatchDecorativeCheckbox();
 
@@ -2132,19 +2981,60 @@
       return await writeZipArchive(patchedEntries);
     }
 
-    async function exportRemediatedFile() {
-      const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
+    async function buildRemediatedPptxBlob() {
+      const patchedEntries = buildPatchedPptxEntriesMap();
+      const rawZip = await writeZipArchive(patchedEntries);
+      return new Blob([rawZip], {
+        type: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      });
+    }
+
+    async function saveOrDownloadBlob(blob, filename, useSavePicker = false) {
+      if (useSavePicker && typeof window.showSaveFilePicker === "function") {
+        try {
+          const extMatch = filename.match(/(\.[a-z0-9]+)$/i);
+          const ext = extMatch ? extMatch[1].toLowerCase() : ".docx";
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: [{
+              description: "Remediated Accessible File",
+              accept: { [blob.type || "application/octet-stream"]: [ext] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      triggerDownload(blob, filename);
+    }
+
+    async function exportRemediatedFile(useSavePicker = false) {
+      const stem = state.fileName.replace(/\.(docx|pptx|tex|html|htm|pdf)$/i, "");
       const evalRes = evaluateActiveChecks();
       const suffix = evalRes.allPassed ? "_Remediated" : "_Draft_Unconfirmed";
 
       if (state.mode === "html") {
         const outHtml = buildRemediatedHtmlString();
-        triggerDownload(new Blob([outHtml], { type: "text/html;charset=utf-8" }), `${stem}${suffix}.html`);
+        await saveOrDownloadBlob(new Blob([outHtml], { type: "text/html;charset=utf-8" }), `${stem}${suffix}.html`, useSavePicker);
+        return;
+      }
+      if (state.mode === "tex") {
+        const outTex = buildRemediatedTexString();
+        await saveOrDownloadBlob(new Blob([outTex], { type: "text/x-tex;charset=utf-8" }), `${stem}${suffix}.tex`, useSavePicker);
+        return;
+      }
+      if (state.mode === "pptx") {
+        const outPptx = await buildRemediatedPptxBlob();
+        await saveOrDownloadBlob(outPptx, `${stem}${suffix}.pptx`, useSavePicker);
         return;
       }
 
       const outBlob = await buildRemediatedDocxBlob();
-      triggerDownload(outBlob, `${stem}${suffix}.docx`);
+      await saveOrDownloadBlob(outBlob, `${stem}${suffix}.docx`, useSavePicker);
     }
 
     function downloadAuditReceipt() {
@@ -2154,9 +3044,11 @@
         scope_disclaimer: "Automated pre-flight checks verify 10 structural, contrast, and tag rules on the exported file. Substantive chart meaning, decorative intent, and reading order require human author confirmation.",
         timestamp: new Date().toISOString(),
         file: state.fileName,
+        mode: state.mode,
         is_sample_demo: state.isSampleDemo,
         document_title: state.docTitle,
         language: state.docLang,
+        companion_pdf_inspection: state.pdfReport,
         preflight_verification: {
           verified_checks: evalRes.passedCount,
           total_checks: evalRes.totalChecks,
@@ -2177,7 +3069,7 @@
         human_reviewed_headings: state.headingItems,
         human_reviewed_links: state.weakLinks
       };
-      const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
+      const stem = state.fileName.replace(/\.(docx|pptx|tex|html|htm|pdf)$/i, "");
       triggerDownload(new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" }), `${stem}_PreFlight_Log.json`);
     }
 
@@ -2195,8 +3087,8 @@
     window.addEventListener("dragover", e => e.preventDefault());
     window.addEventListener("drop", e => {
       e.preventDefault();
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFileUpload(e.dataTransfer.files[0]);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFileUpload(e.dataTransfer.files);
       }
     });
 
