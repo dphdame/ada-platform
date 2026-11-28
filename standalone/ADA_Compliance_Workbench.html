@@ -35,7 +35,7 @@
       align-items: flex-end;
       padding-bottom: 22px;
       border-bottom: 2px solid var(--ui-navy);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       gap: 24px;
       flex-wrap: wrap;
     }
@@ -58,7 +58,7 @@
     .ed-masthead-right {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       font-size: 13.5px;
       flex-wrap: wrap;
     }
@@ -75,15 +75,11 @@
     .ed-btn-primary:hover {
       background: #111D35;
     }
-    .ed-btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
     .ed-btn-secondary {
       background: #FFFFFF;
       color: var(--ui-navy);
       border: 1.5px solid var(--ui-navy);
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-size: 13px;
       font-weight: 600;
       border-radius: 3px;
@@ -104,9 +100,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 0;
+      padding: 12px 0;
       border-bottom: 1px solid var(--ui-hairline);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       gap: 16px;
       flex-wrap: wrap;
       font-size: 13.5px;
@@ -131,22 +127,68 @@
       color: var(--ui-navy);
       text-decoration: underline;
       text-underline-offset: 3px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      font-family: inherit;
     }
 
-    /* Quiet Auto-Fixed Ledger Line */
-    .ed-ledger-line {
+    /* Interactive Mechanical Fixes & Bulk Controls Strip */
+    .ed-ledger-block {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--ui-hairline);
+      margin-bottom: 24px;
+      font-size: 13.5px;
+      color: var(--ui-ink-muted);
+    }
+    .ed-ledger-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--ui-hairline);
-      margin-bottom: 32px;
-      font-size: 14px;
-      color: var(--ui-ink-muted);
       gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ed-mech-toggles {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ui-ink);
+    }
+    .ed-mech-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Global Batch Action Strip (Mark All Images Decorative + Apply All Suggestions) */
+    .ed-batch-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 20px 0;
+      border-bottom: 1px solid var(--ui-hairline);
+      margin-bottom: 28px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .ed-batch-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .ed-batch-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--ui-navy);
+      cursor: pointer;
     }
 
     /* 2-Column Hairline Rows (Concept 2) */
@@ -191,6 +233,7 @@
       align-items: baseline;
       margin-bottom: 6px;
       gap: 16px;
+      flex-wrap: wrap;
     }
     .ed-row-heading {
       font-family: Georgia, "Times New Roman", serif;
@@ -207,7 +250,17 @@
     .ed-rule-note {
       font-size: 13.5px;
       color: var(--ui-ink-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .ed-suggest-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ui-teal-verified);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .ed-line-input {
       width: 100%;
@@ -239,7 +292,7 @@
       flex-wrap: wrap;
     }
 
-    /* Inline Circular Color Dots (Zero Swatch Cards) */
+    /* Inline Circular Dots (For Color Choices & Heading Level Promotion) */
     .ed-dot-options {
       display: flex;
       gap: 20px;
@@ -325,7 +378,7 @@
       </div>
     </header>
 
-    <!-- File Intake Strip (Works 100% locally in Edge/Chrome from SharePoint or OneDrive) -->
+    <!-- File Intake Strip -->
     <section class="ed-intake-strip" aria-label="Document file selection">
       <div class="ed-dropzone">
         <label for="file-input" class="ed-file-label">Open a Word (.docx) or Drupal HTML (.html) file from your computer / OneDrive &rarr;</label>
@@ -337,14 +390,36 @@
       </div>
     </section>
 
-    <!-- Quiet 1-Line Auto-Fixed Summary -->
-    <div class="ed-ledger-line" id="auto-ledger-bar">
-      <div id="auto-ledger-text">
-        <strong style="color: var(--ui-teal-verified);">&#10003; 5 mechanical items fixed automatically in 0.1s:</strong>
-        Document Title synced to H1 &middot; Table 1 Row 1 tagged <code>&lt;TH&gt;</code> &middot; Blank cell filled with <code>"NA"</code> &middot; 15pt bold line promoted to <code>H2</code> &middot; Justified text left-aligned
+    <!-- Interactive Mechanical Fixes Ledger -->
+    <section class="ed-ledger-block" aria-label="Automated mechanical fixes">
+      <div class="ed-ledger-top">
+        <div>
+          <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Mechanical switches enabled for export:</strong>
+          <span>(Uncheck any rule below if you do not want it applied on download)</span>
+        </div>
+        <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">View full audit &amp; screen-reader transcript &darr;</button>
       </div>
-      <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">View full audit &amp; transcript &darr;</button>
-    </div>
+      <div class="ed-mech-toggles">
+        <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; renderTranscript();"> Sync Document Title to Heading 1</label>
+        <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; renderTranscript();"> Tag Row 1 of tables as repeating header (<code>&lt;TH&gt;</code>)</label>
+        <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; renderTranscript();"> Fill blank table cells with <code>"NA"</code></label>
+        <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; renderTranscript();"> Left-align justified paragraphs</label>
+      </div>
+    </section>
+
+    <!-- Global Batch Action Bar: Mark All Decorative + Apply All Suggested Fixes -->
+    <section class="ed-batch-bar" aria-label="Batch actions for images and suggested fixes">
+      <div class="ed-batch-left">
+        <label class="ed-batch-check">
+          <input type="checkbox" id="batch-all-decorative" onchange="toggleAllImagesDecorative(this.checked)">
+          <span>Mark ALL images as purely decorative (<code>descr=""</code> + screen-reader skip)</span>
+        </label>
+        <button type="button" class="ed-text-btn" onclick="markIconsAndFloatingDecorative()">Mark only small icons / dividers decorative</button>
+      </div>
+      <div>
+        <button type="button" class="ed-btn-secondary" onclick="applyAllSuggestedFixes()">&#10003; Apply All Suggested Fixes</button>
+      </div>
+    </section>
 
     <!-- Dynamic Concept 2 Hairline Rows Container -->
     <div id="human-rows-container"></div>
@@ -370,6 +445,10 @@
             <label for="meta-lang" style="font-weight: 600;">BCP-47 Language</label>
             <input type="text" id="meta-lang" class="ed-line-input" value="en-US" oninput="state.docLang = this.value; renderTranscript();">
           </div>
+          <div class="ed-setting-row">
+            <label for="meta-blank-token" style="font-weight: 600;">Blank Cell Fill</label>
+            <input type="text" id="meta-blank-token" class="ed-line-input" value="NA" oninput="state.blankCellToken = this.value || 'NA'; renderTranscript();">
+          </div>
           <p style="font-size: 12.5px; color: var(--ui-ink-muted); margin-top: 8px;">
             <strong>Tip for Tagged PDFs:</strong> After downloading your remediated <code>_ADA.docx</code>, open it in Microsoft Word and choose <em>Save As &rarr; PDF</em> (with "Document structure tags for accessibility" checked) to preserve all headings, alt text, decorative flags, and table headers.
           </p>
@@ -393,7 +472,7 @@
       { name: "Standard Body Ink", hex: "#1A1A2E" }
     ];
 
-    const REDUNDANT_PREFIX_RE = /^\s*(?:an?\s+|the\s+)?(?:image|picture|photo|photograph|graphic|icon|screenshot|chart|diagram)\s+of\b/i;
+    const REDUNDANT_PREFIX_RE = /^\s*(?:an?\s+|the\s+)?(?:image|picture|photo|photograph|graphic|icon|screenshot|chart|diagram)\s+of\s+/i;
     const WEAK_LINK_RE = /^(?:click\s+here|here|read\s+more|learn\s+more|more|link|this\s+link|website|web\s+page|download)$/i;
 
     function hexToRgb(hex) {
@@ -419,9 +498,53 @@
       return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
     }
 
+    function suggestCleanAltText(rawAlt, nearbyCaption, docTitle) {
+      let candidate = (rawAlt || "").trim();
+      // Strip file extensions if alt text is a raw filename like chart_v2.png
+      if (/\.(png|jpg|jpeg|gif|svg|webp|bmp)$/i.test(candidate) || candidate.includes("/") || candidate.includes("\\")) {
+        candidate = "";
+      }
+      if (REDUNDANT_PREFIX_RE.test(candidate)) {
+        candidate = candidate.replace(REDUNDANT_PREFIX_RE, "").trim();
+        if (candidate.length > 0) {
+          candidate = candidate.charAt(0).toUpperCase() + candidate.slice(1);
+        }
+      }
+      if (!candidate && nearbyCaption) {
+        candidate = nearbyCaption.replace(REDUNDANT_PREFIX_RE, "").trim();
+      }
+      if (!candidate && docTitle) {
+        candidate = `Figure from ${docTitle}`;
+      }
+      if (candidate.length > 141) {
+        candidate = candidate.slice(0, 138).trim() + "...";
+      }
+      return candidate;
+    }
+
+    function suggestDescriptiveLinkText(oldText, href, surroundingText) {
+      const url = (href || oldText || "").trim();
+      if (/askchis/i.test(url)) return "AskCHIS Data Dashboard (UCLA Center for Health Policy Research)";
+      if (/census\.gov/i.test(url)) return "U.S. Census Bureau Data Portal";
+      if (/cdph\.ca\.gov/i.test(url)) return "California Department of Public Health (CDPH) Resource";
+      if (/hcai\.ca\.gov/i.test(url)) return "California Department of Health Care Access and Information (HCAI)";
+      if (/sccgov\.org/i.test(url)) return "County of Santa Clara Public Health Department Resource";
+      try {
+        const u = new URL(url.startsWith("http") ? url : "https://" + url);
+        const host = u.hostname.replace(/^www\./, "");
+        const segs = u.pathname.split("/").filter(Boolean);
+        if (segs.length > 0) {
+          const slug = segs[segs.length - 1].replace(/[-_]/g, " ").replace(/\.\w+$/, "");
+          if (slug) return `${host}: ${slug.replace(/\b\w/g, c => c.toUpperCase())}`;
+        }
+        return `${host} Resource`;
+      } catch (_) {
+        return surroundingText ? `View ${surroundingText.slice(0, 45).trim()}` : "View Referenced Resource";
+      }
+    }
+
     // =========================================================================
-    // 2. Minimal Pure-JS ZIP Reader & Writer (Uses Browser DecompressionStream)
-    //    Unzips and re-zips .docx files 100% locally in Edge/Chrome
+    // 2. Minimal Pure-JS ZIP Reader & Writer (Browser DecompressionStream)
     // =========================================================================
     const CRC_TABLE = (() => {
       const t = new Uint32Array(256);
@@ -462,7 +585,6 @@
     async function readZipEntries(arrayBuffer) {
       const bytes = new Uint8Array(arrayBuffer);
       const view = new DataView(arrayBuffer);
-      // Locate End of Central Directory (EOCD)
       let eocdOffset = -1;
       for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
         if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
@@ -514,7 +636,7 @@
         const lv = new DataView(localHdr.buffer);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(8, 8, true); // deflate
+        lv.setUint16(8, 8, true);
         lv.setUint32(14, crc, true);
         lv.setUint32(18, compBytes.length, true);
         lv.setUint32(22, dataBytes.length, true);
@@ -554,21 +676,27 @@
     }
 
     // =========================================================================
-    // 3. Application State & Sample Policy Brief Generator
+    // 3. Application State & Built-In Sample Brief
     // =========================================================================
     let state = {
-      mode: "docx", // "docx" or "html"
+      mode: "docx",
       fileName: "draft_brief.docx",
       docTitle: "Behavioral Health Equity Policy Brief (FY 2026)",
       docAuthor: "Public Health Department",
       docLang: "en-US",
+      blankCellToken: "NA",
       zipEntries: null,
       rawHtml: "",
-      autoFixedList: [],
+      mech: {
+        syncTitle: true,
+        tableHeaders: true,
+        fillBlankCells: true,
+        leftAlign: true
+      },
       images: [],
       contrastItems: [],
-      weakLinks: [],
-      transcriptPreview: []
+      headingItems: [],
+      weakLinks: []
     };
 
     function loadBuiltInSampleDocx() {
@@ -578,25 +706,22 @@
       state.docAuthor = "Public Health Department";
       state.docLang = "en-US";
       state.zipEntries = null;
-      state.autoFixedList = [
-        "Document Title synced to H1",
-        "Table 1 Row 1 tagged <TH>",
-        'Blank cell R3C3 filled with "NA"',
-        "15pt bold line promoted to H2",
-        "Justified text left-aligned"
-      ];
+      document.getElementById("batch-all-decorative").checked = false;
+
       state.images = [
         {
           id: 1,
           name: "FIGURE 1",
           location: "PAGE 1",
           caption: "Outpatient Renewals by District",
+          isSmallOrFloating: false,
           svgHtml: `<svg width="190" height="88" viewBox="0 0 190 88" aria-hidden="true">
             <rect x="24" y="44" width="30" height="36" fill="#1B2A4A"/>
             <rect x="78" y="24" width="30" height="56" fill="#0B5F5A"/>
             <rect x="132" y="8" width="30" height="72" fill="#B4472E"/>
           </svg>`,
           altText: "Bar chart showing District 2 Medi-Cal clinic renewals rose 34% in Q3.",
+          suggestedAlt: "Bar chart showing District 2 Medi-Cal clinic renewals rose 34% in Q3.",
           decorative: false
         }
       ];
@@ -613,6 +738,17 @@
           selectedRatio: 7.38
         }
       ];
+      state.headingItems = [
+        {
+          id: "h1",
+          paraIndex: 3,
+          location: "PARAGRAPH 4 (15PT BOLD)",
+          textPreview: "Key Recommendations for Clinic Hours",
+          currentStyle: "Normal (15pt Bold)",
+          selectedStyle: "Heading2",
+          reason: "Short all-bold paragraph acts as a section heading"
+        }
+      ];
       state.weakLinks = [];
       renderWorkbench();
     }
@@ -623,6 +759,7 @@
     async function handleFileUpload(file) {
       if (!file) return;
       state.fileName = file.name;
+      document.getElementById("batch-all-decorative").checked = false;
       const lower = file.name.toLowerCase();
 
       if (lower.endsWith(".html") || lower.endsWith(".htm")) {
@@ -644,7 +781,6 @@
       const docXmlStr = decoder.decode(entries.get("word/document.xml"));
       const xmlDoc = parser.parseFromString(docXmlStr, "application/xml");
 
-      // Parse relationships for embedded media thumbnails
       const relMap = new Map();
       if (entries.has("word/_rels/document.xml.rels")) {
         const relXml = parser.parseFromString(decoder.decode(entries.get("word/_rels/document.xml.rels")), "application/xml");
@@ -653,13 +789,11 @@
         });
       }
 
-      // 1. Extract H1 & Fake Headings
       let firstH1 = "";
-      let fakeHeadingsCount = 0;
-      let justifiedCount = 0;
       const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
       const images = [];
       const contrastItems = [];
+      const headingItems = [];
       const weakLinks = [];
 
       paragraphs.forEach((p, idx) => {
@@ -672,13 +806,6 @@
           firstH1 = pText;
         }
 
-        // Check justified alignment
-        const jcEl = p.getElementsByTagNameNS("*", "jc")[0];
-        if (jcEl) {
-          const jcVal = (jcEl.getAttribute("w:val") || jcEl.getAttribute("val") || "").toLowerCase();
-          if (jcVal === "both" || jcVal === "justify") justifiedCount++;
-        }
-
         // Check fake bold heading
         const runs = Array.from(p.getElementsByTagNameNS("*", "r"));
         if (pText && pText.length < 90 && !/heading/i.test(styleVal) && runs.length > 0) {
@@ -686,7 +813,15 @@
           const firstRunSz = runs[0].getElementsByTagNameNS("*", "sz")[0];
           const halfPts = firstRunSz ? parseInt(firstRunSz.getAttribute("w:val") || firstRunSz.getAttribute("val") || "22", 10) : 22;
           if (firstRunBold && halfPts >= 28) {
-            fakeHeadingsCount++;
+            headingItems.push({
+              id: `h_${pNum}`,
+              paraIndex: idx,
+              location: `PARAGRAPH ${pNum} (${Math.round(halfPts / 2)}PT BOLD)`,
+              textPreview: pText,
+              currentStyle: "Normal (Bold)",
+              selectedStyle: "Heading2",
+              reason: "Short bold paragraph looks like a section heading"
+            });
           }
         }
 
@@ -726,7 +861,18 @@
           const descr = docPr ? (docPr.getAttribute("descr") || "") : "";
           const name = docPr ? (docPr.getAttribute("name") || `Picture ${images.length + 1}`) : `Picture ${images.length + 1}`;
           const decEl = drw.getElementsByTagNameNS("*", "decorative")[0];
-          const isDec = decEl ? (decEl.getAttribute("val") === "1") : false;
+          const isFloating = drw.getElementsByTagNameNS("*", "anchor").length > 0;
+          const extentEl = drw.getElementsByTagNameNS("*", "extent")[0];
+          const cx = extentEl ? parseInt(extentEl.getAttribute("cx") || "1000000", 10) : 1000000;
+          const cy = extentEl ? parseInt(extentEl.getAttribute("cy") || "1000000", 10) : 1000000;
+          // < 0.75 inch (~685,800 EMUs) or floating background shape
+          const isSmallOrFloating = isFloating || cx < 685800 || cy < 457200;
+          const isDec = decEl ? (decEl.getAttribute("val") === "1") : (descr.trim().toLowerCase() === "decorative");
+
+          // Find nearby caption from next/prev paragraph
+          const nextP = paragraphs[idx + 1];
+          const nextText = nextP ? Array.from(nextP.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim() : "";
+          const nearbyCaption = /^(figure|fig\.?|chart|table|exhibit)\b/i.test(nextText) ? nextText : (pText && pText.length < 130 ? pText : "");
 
           let imgUrl = "";
           const blip = drw.getElementsByTagNameNS("*", "blip")[0];
@@ -739,13 +885,16 @@
             }
           }
 
+          const cleanSuggested = suggestCleanAltText(descr, nearbyCaption, firstH1);
           images.push({
             id: images.length + 1,
             name: name.toUpperCase(),
             location: `PARAGRAPH ${pNum}`,
-            caption: name,
+            caption: nearbyCaption || name,
+            isSmallOrFloating: isSmallOrFloating,
             imgUrl: imgUrl,
-            altText: descr,
+            altText: isDec ? "" : descr,
+            suggestedAlt: cleanSuggested,
             decorative: isDec
           });
         });
@@ -754,46 +903,27 @@
         const hls = Array.from(p.getElementsByTagNameNS("*", "hyperlink"));
         hls.forEach(hl => {
           const lText = Array.from(hl.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
+          const rId = hl.getAttribute("r:id") || hl.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+          const targetUrl = relMap.get(rId) || "";
           if (lText && (WEAK_LINK_RE.test(lText) || /^https?:\/\//i.test(lText))) {
+            const suggested = suggestDescriptiveLinkText(lText, targetUrl, pText);
             weakLinks.push({
               id: weakLinks.length + 1,
               location: `PARAGRAPH ${pNum}`,
               oldText: lText,
-              newText: lText
+              targetUrl: targetUrl,
+              suggestedText: suggested,
+              newText: suggested
             });
           }
         });
       });
 
-      // Check tables for header row & blank cells
-      const tables = Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl"));
-      let tablesFixed = 0;
-      let blankCellsCount = 0;
-      tables.forEach(tbl => {
-        const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
-        if (rows.length > 0) {
-          if (rows[0].getElementsByTagNameNS("*", "tblHeader").length === 0) tablesFixed++;
-          rows.slice(1).forEach(r => {
-            Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
-              const cTxt = Array.from(tc.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
-              if (!cTxt) blankCellsCount++;
-            });
-          });
-        }
-      });
-
       state.docTitle = firstH1 || state.fileName.replace(/\.docx$/i, "").replace(/_/g, " ");
       document.getElementById("meta-title").value = state.docTitle;
-
-      state.autoFixedList = [
-        "Document Title synced to H1",
-        `${tables.length || 1} table header row(s) tagged <TH>`,
-        `${blankCellsCount} blank table cell(s) filled with "NA"`,
-        `${fakeHeadingsCount} bold subhead(s) promoted to H2`,
-        "Body paragraphs left-aligned"
-      ];
       state.images = images;
       state.contrastItems = contrastItems;
+      state.headingItems = headingItems;
       state.weakLinks = weakLinks;
     }
 
@@ -804,42 +934,129 @@
       state.docTitle = (h1 ? h1.textContent.trim() : "") || doc.title || state.fileName;
       document.getElementById("meta-title").value = state.docTitle;
 
-      const imgs = Array.from(doc.querySelectorAll("img")).map((img, i) => ({
-        id: i + 1,
-        name: `IMAGE ${i + 1}`,
-        location: `HTML ELEMENT ${i + 1}`,
-        caption: img.getAttribute("src") || `Image ${i + 1}`,
-        imgUrl: "",
-        altText: img.getAttribute("alt") || "",
-        decorative: img.hasAttribute("alt") && img.getAttribute("alt") === ""
-      }));
+      const imgs = Array.from(doc.querySelectorAll("img")).map((img, i) => {
+        const rawAlt = img.getAttribute("alt") || "";
+        const figCap = img.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || "";
+        const isDec = (img.hasAttribute("alt") && rawAlt === "") || img.getAttribute("role") === "presentation";
+        return {
+          id: i + 1,
+          name: `IMAGE ${i + 1}`,
+          location: `HTML ELEMENT ${i + 1}`,
+          caption: figCap || img.getAttribute("src") || `Image ${i + 1}`,
+          isSmallOrFloating: false,
+          imgUrl: "",
+          altText: isDec ? "" : rawAlt,
+          suggestedAlt: suggestCleanAltText(rawAlt, figCap, state.docTitle),
+          decorative: isDec
+        };
+      });
 
       const links = [];
       Array.from(doc.querySelectorAll("a")).forEach((a, i) => {
         const txt = (a.textContent || "").trim();
+        const href = a.getAttribute("href") || "";
         if (WEAK_LINK_RE.test(txt) || /^https?:\/\//i.test(txt)) {
+          const suggested = suggestDescriptiveLinkText(txt, href, a.parentElement?.textContent || "");
           links.push({
             id: links.length + 1,
             location: `LINK ${i + 1}`,
             oldText: txt,
-            newText: a.getAttribute("href") || txt
+            targetUrl: href,
+            suggestedText: suggested,
+            newText: suggested
           });
         }
       });
 
-      state.autoFixedList = [
-        '<html lang="en"> & <title> synced to H1',
-        "Table header cells promoted to <th scope=\"col\">",
-        'Blank table cells filled with "NA"',
-        "Justified text converted to left-aligned"
-      ];
       state.images = imgs;
       state.contrastItems = [];
+      state.headingItems = [];
       state.weakLinks = links;
     }
 
     // =========================================================================
-    // 5. Render Concept 2 Hairline Workbench & Screen-Reader Transcript
+    // 5. Batch Helpers: Mark All Images Decorative & Apply All Suggested Fixes
+    // =========================================================================
+    function toggleAllImagesDecorative(checked) {
+      state.images.forEach(img => {
+        img.decorative = checked;
+        if (checked) {
+          img.altText = "";
+        } else if (!img.altText && img.suggestedAlt) {
+          img.altText = img.suggestedAlt;
+        }
+      });
+      renderWorkbench();
+    }
+
+    function markIconsAndFloatingDecorative() {
+      let markedAny = false;
+      state.images.forEach(img => {
+        if (img.isSmallOrFloating || /icon|logo|divider|line|banner|seal|shape/i.test(img.name + " " + img.caption)) {
+          img.decorative = true;
+          img.altText = "";
+          markedAny = true;
+        }
+      });
+      if (!markedAny && state.images.length > 0) {
+        // Fallback: if no small/floating shapes detected, mark any image without a figure caption decorative
+        state.images.forEach(img => {
+          if (!/figure|chart|graph|plot|map/i.test(img.caption + " " + img.altText)) {
+            img.decorative = true;
+            img.altText = "";
+          }
+        });
+      }
+      syncBatchDecorativeCheckbox();
+      renderWorkbench();
+    }
+
+    function syncBatchDecorativeCheckbox() {
+      const box = document.getElementById("batch-all-decorative");
+      if (!box) return;
+      box.checked = state.images.length > 0 && state.images.every(i => i.decorative);
+    }
+
+    function applySuggestedAlt(idx) {
+      const img = state.images[idx];
+      if (!img) return;
+      img.decorative = false;
+      img.altText = img.suggestedAlt || suggestCleanAltText(img.altText, img.caption, state.docTitle);
+      syncBatchDecorativeCheckbox();
+      renderWorkbench();
+    }
+
+    function applyAllSuggestedFixes() {
+      // 1. Clean or populate image alt text (for non-decorative images)
+      state.images.forEach(img => {
+        if (!img.decorative) {
+          img.altText = suggestCleanAltText(img.altText, img.caption, state.docTitle) || img.suggestedAlt;
+        }
+      });
+      // 2. Apply PHD Dark Slate (#3E5872) to all failing contrast items
+      state.contrastItems.forEach(c => {
+        c.selectedHex = "#3E5872";
+        c.selectedRatio = contrastRatio("#3E5872", c.bgHex);
+      });
+      // 3. Promote all detected fake headings to Heading 2
+      state.headingItems.forEach(h => {
+        h.selectedStyle = "Heading2";
+      });
+      // 4. Apply suggested descriptive link titles
+      state.weakLinks.forEach(lk => {
+        if (lk.suggestedText) lk.newText = lk.suggestedText;
+      });
+      // 5. Enable all mechanical toggles
+      state.mech = { syncTitle: true, tableHeaders: true, fillBlankCells: true, leftAlign: true };
+      document.getElementById("mech-sync-title").checked = true;
+      document.getElementById("mech-table-th").checked = true;
+      document.getElementById("mech-blank-na").checked = true;
+      document.getElementById("mech-left-align").checked = true;
+      renderWorkbench();
+    }
+
+    // =========================================================================
+    // 6. Render Concept 2 Hairline Workbench & Screen-Reader Transcript
     // =========================================================================
     function renderWorkbench() {
       document.getElementById("doc-title-heading").textContent = state.fileName;
@@ -848,9 +1065,7 @@
         ? "Download Accessible .DOCX &rarr;"
         : "Download Accessible .HTML &rarr;";
 
-      document.getElementById("auto-ledger-text").innerHTML =
-        `<strong style="color: var(--ui-teal-verified);">&#10003; ${state.autoFixedList.length} mechanical items fixed automatically:</strong> ` +
-        state.autoFixedList.join(" &middot; ");
+      syncBatchDecorativeCheckbox();
 
       const container = document.getElementById("human-rows-container");
       container.innerHTML = "";
@@ -872,6 +1087,16 @@
               ? `<img src="${img.imgUrl}" alt="Cropped preview of ${img.name}">`
               : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${img.name}]</div>`);
 
+        const needsSuggestionBtn = !img.decorative && (
+          hasBadPrefix || len > 141 || (len === 0 && img.suggestedAlt) || (img.suggestedAlt && img.suggestedAlt !== img.altText)
+        );
+        const suggestionHtml = needsSuggestionBtn
+          ? `<div class="ed-suggest-line">
+               <span>Suggested fix: <strong>"${(img.suggestedAlt || "").replace(/"/g, "&quot;")}"</strong></span>
+               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx})">Apply suggested fix &rarr;</button>
+             </div>`
+          : "";
+
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
         rowEl.innerHTML = `
@@ -888,6 +1113,7 @@
             <p class="ed-rule-note">
               Siteimprove rule: state the substantive finding in &le;141 characters without starting with <em>"Image of"</em> or <em>"Chart of"</em>.
             </p>
+            ${suggestionHtml}
             <input
               type="text"
               id="alt-input-${idx}"
@@ -902,7 +1128,7 @@
               <span id="sr-announce-${idx}">&#128266; Announces: <em>${img.decorative ? "Silently skipped (Decorative / Artifact)" : '"Graphic: ' + (img.altText || "(missing description)") + '"'}</em></span>
               <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
                 <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
-                Or mark purely decorative (<code>descr=""</code>)
+                Mark purely decorative (<code>descr=""</code>)
               </label>
             </div>
           </div>
@@ -937,7 +1163,7 @@
               <h2 class="ed-row-heading">Replace low-contrast accent color on "${cItem.sampleText}"</h2>
             </div>
             <p class="ed-rule-note">
-              Text color (<code>${cItem.origHex}</code>) on <code>${cItem.bgHex}</code> falls below the ${cItem.requiredRatio}:1 legibility floor. Select an accessible replacement:
+              Text color (<code>${cItem.origHex}</code>) on <code>${cItem.bgHex}</code> falls below the ${cItem.requiredRatio}:1 legibility floor. Click an accessible replacement color:
             </p>
             <div class="ed-dot-options">${dotsHtml}</div>
           </div>
@@ -946,22 +1172,63 @@
         rowNum++;
       });
 
-      // 3. Render Weak Hyperlink Rows
+      // 3. Render Fake / Skipped Heading Structure Rows
+      state.headingItems.forEach((hItem, hIdx) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "ed-row";
+        const styleChoices = [
+          { label: "Promote to Heading 2 (Suggested)", val: "Heading2", color: "#1B2A4A" },
+          { label: "Promote to Heading 3", val: "Heading3", color: "#3E5872" },
+          { label: "Keep as Normal Body Text", val: "Normal", color: "#4A4A5A" }
+        ];
+        const choicesHtml = styleChoices.map(ch => {
+          const isActive = hItem.selectedStyle === ch.val;
+          return `
+            <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectHeadingStyle(${hIdx}, '${ch.val}')">
+              <span class="ed-dot" style="background: ${ch.color};" aria-hidden="true"></span>
+              <span>${ch.label}</span>
+            </button>
+          `;
+        }).join("");
+
+        rowEl.innerHTML = `
+          <div>
+            <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${hItem.location}</div>
+            <div class="ed-metric-hero" style="font-size: 22px;">Normal <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: var(--ui-teal-verified);">${hItem.selectedStyle.replace("Heading", "H")}</span></div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Semantic heading tag</div>
+          </div>
+          <div>
+            <div class="ed-row-header">
+              <h2 class="ed-row-heading">Assign heading level for "${hItem.textPreview}"</h2>
+            </div>
+            <p class="ed-rule-note">${hItem.reason}. Screen readers navigate by semantic heading tags (H1 &rarr; H2 &rarr; H3), not bold font size:</p>
+            <div class="ed-dot-options">${choicesHtml}</div>
+          </div>
+        `;
+        container.appendChild(rowEl);
+        rowNum++;
+      });
+
+      // 4. Render Weak Hyperlink Rows
       state.weakLinks.forEach((lk, lIdx) => {
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
         rowEl.innerHTML = `
           <div>
             <div class="ed-row-index">${String(rowNum).padStart(2, "0")} &middot; ${lk.location}</div>
-            <div style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--ui-navy);">"${lk.oldText}"</div>
+            <div style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--ui-navy); word-break: break-all;">"${lk.oldText}"</div>
             <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Vague link text</div>
           </div>
           <div>
             <div class="ed-row-header">
               <h2 class="ed-row-heading">Replace vague hyperlink text with destination title</h2>
             </div>
-            <p class="ed-rule-note">Screen readers list links out of context. Replace "click here" or raw URLs with the destination title:</p>
-            <input type="text" class="ed-line-input" aria-label="Descriptive text for ${lk.location}" value="${lk.newText.replace(/"/g, "&quot;")}" oninput="state.weakLinks[${lIdx}].newText = this.value; renderTranscript();">
+            <p class="ed-rule-note">Screen readers list links out of context. Replace "click here" or raw URLs with a descriptive destination title:</p>
+            <div class="ed-suggest-line">
+              <span>Suggested title: <strong>"${(lk.suggestedText || "").replace(/"/g, "&quot;")}"</strong></span>
+              <button type="button" class="ed-text-btn" onclick="state.weakLinks[${lIdx}].newText = state.weakLinks[${lIdx}].suggestedText; renderWorkbench();">Apply suggested title &rarr;</button>
+            </div>
+            <input type="text" class="ed-line-input" aria-label="Descriptive text for ${lk.location}" value="${(lk.newText || "").replace(/"/g, "&quot;")}" oninput="state.weakLinks[${lIdx}].newText = this.value; renderTranscript();">
           </div>
         `;
         container.appendChild(rowEl);
@@ -988,23 +1255,37 @@
       const hasBadPrefix = REDUNDANT_PREFIX_RE.test(val);
       const isValid = len > 0 && len <= 141 && !hasBadPrefix;
       const countEl = document.getElementById(`char-count-${idx}`);
-      countEl.style.color = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-      countEl.textContent = `${len} / 141 characters${hasBadPrefix ? ' · Remove "Image/Chart of" prefix' : ""}`;
-      document.getElementById(`sr-announce-${idx}`).innerHTML =
-        `&#128266; Announces: <em>"Graphic: ${val || "(missing description)"}"</em>`;
+      if (countEl) {
+        countEl.style.color = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        countEl.textContent = `${len} / 141 characters${hasBadPrefix ? ' · Remove "Image/Chart of" prefix' : ""}`;
+      }
+      const srEl = document.getElementById(`sr-announce-${idx}`);
+      if (srEl) {
+        srEl.innerHTML = `&#128266; Announces: <em>"Graphic: ${val || "(missing description)"}"</em>`;
+      }
       updateGateBadge();
       renderTranscript();
     }
 
     function toggleImageDecorative(idx, checked) {
       state.images[idx].decorative = checked;
-      if (checked) state.images[idx].altText = "";
+      if (checked) {
+        state.images[idx].altText = "";
+      } else if (!state.images[idx].altText && state.images[idx].suggestedAlt) {
+        state.images[idx].altText = state.images[idx].suggestedAlt;
+      }
+      syncBatchDecorativeCheckbox();
       renderWorkbench();
     }
 
     function selectContrastColor(cIdx, hex) {
       state.contrastItems[cIdx].selectedHex = hex;
       state.contrastItems[cIdx].selectedRatio = contrastRatio(hex, state.contrastItems[cIdx].bgHex);
+      renderWorkbench();
+    }
+
+    function selectHeadingStyle(hIdx, styleVal) {
+      state.headingItems[hIdx].selectedStyle = styleVal;
       renderWorkbench();
     }
 
@@ -1018,7 +1299,7 @@
         gateEl.textContent = "16 of 16 Checks Passing";
       } else {
         gateEl.style.color = "var(--ui-rust-label)";
-        gateEl.textContent = "Review Alt-Text Ceiling (≤141 chars)";
+        gateEl.textContent = "Review Alt-Text Items Below (≤141 chars)";
       }
     }
 
@@ -1027,9 +1308,8 @@
         `[DOCUMENT TITLE] "${state.docTitle}" (lang="${state.docLang}")`,
         `[HEADING LEVEL 1] ${state.docTitle}`,
         `[PARAGRAPH] County outpatient clinic utilization and Medi-Cal renewal trends...`,
-        `[TABLE 1: 3 rows, 3 columns — Repeating <TH> Header Row: District | Enrollees | Renewal Rate]`,
-        `  Row 2: District: District 1 | Enrollees: 14,280 | Renewal Rate: 84.2%`,
-        `  Row 3: District: District 2 | Enrollees: 19,450 | Renewal Rate: "NA" (filled empty cell)`
+        `[TABLE 1: ${state.mech.tableHeaders ? "Repeating <TH> Header Row Enabled" : "No <TH> Header Row"}]`,
+        `  Row 3 Blank Cell: ${state.mech.fillBlankCells ? '"' + state.blankCellToken + '" (filled automatically)' : "(left blank)"}`
       ];
       state.images.forEach(img => {
         if (img.decorative) {
@@ -1038,7 +1318,9 @@
           lines.push(`[GRAPHIC: ${img.name}] "${img.altText}" (${(img.altText || "").length}/141 chars)`);
         }
       });
-      lines.push(`[HEADING LEVEL 2] Key Recommendations for Clinic Hours`);
+      state.headingItems.forEach(h => {
+        lines.push(`[${h.selectedStyle.toUpperCase()}] ${h.textPreview}`);
+      });
       document.getElementById("sr-transcript-box").textContent = lines.join("\n");
     }
 
@@ -1048,7 +1330,7 @@
     }
 
     // =========================================================================
-    // 6. Export Remediated .DOCX / .HTML & JSON Audit Receipt
+    // 7. Export Remediated .DOCX / .HTML & JSON Audit Receipt
     // =========================================================================
     async function exportRemediatedFile() {
       const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
@@ -1056,7 +1338,7 @@
         const parser = new DOMParser();
         const doc = parser.parseFromString(state.rawHtml || "<!DOCTYPE html><html><head></head><body></body></html>", "text/html");
         doc.documentElement.setAttribute("lang", state.docLang || "en");
-        doc.title = state.docTitle;
+        if (state.mech.syncTitle) doc.title = state.docTitle;
         const imgs = Array.from(doc.querySelectorAll("img"));
         state.images.forEach((item, idx) => {
           if (imgs[idx]) {
@@ -1064,23 +1346,24 @@
             if (item.decorative) imgs[idx].setAttribute("role", "presentation");
           }
         });
-        doc.querySelectorAll("td, th").forEach(cell => {
-          if (!cell.textContent.trim()) cell.textContent = "NA";
-        });
+        if (state.mech.fillBlankCells) {
+          doc.querySelectorAll("td, th").forEach(cell => {
+            if (!cell.textContent.trim()) cell.textContent = state.blankCellToken || "NA";
+          });
+        }
         const outHtml = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
         triggerDownload(new Blob([outHtml], { type: "text/html;charset=utf-8" }), `${stem}_ADA.html`);
         return;
       }
 
-      // If user loaded a real .docx file, patch its XML entries directly in the browser!
       if (state.zipEntries) {
         const decoder = new TextDecoder("utf-8");
         const parser = new DOMParser();
         const serializer = new XMLSerializer();
-
-        // Patch word/document.xml
         const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
         const xmlDoc = parser.parseFromString(decoder.decode(state.zipEntries.get("word/document.xml")), "application/xml");
+
+        // 1. Patch images (alt text or decorative flag)
         const drawings = Array.from(xmlDoc.getElementsByTagNameNS("*", "drawing"));
         state.images.forEach((item, idx) => {
           const drw = drawings[idx];
@@ -1104,7 +1387,7 @@
           }
         });
 
-        // Patch contrast colors
+        // 2. Patch contrast colors
         state.contrastItems.forEach(cItem => {
           const newVal = cItem.selectedHex.replace("#", "").toUpperCase();
           Array.from(xmlDoc.getElementsByTagNameNS("*", "color")).forEach(colEl => {
@@ -1113,36 +1396,28 @@
           });
         });
 
-        // Promote fake bold headings (14pt+ bold Normal paragraphs) to Heading2
-        Array.from(xmlDoc.getElementsByTagNameNS("*", "p")).forEach(p => {
-          const pText = Array.from(p.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "").join("").trim();
-          const pStyleEl = p.getElementsByTagNameNS("*", "pStyle")[0];
-          const styleVal = pStyleEl ? (pStyleEl.getAttribute("w:val") || pStyleEl.getAttribute("val") || "") : "";
-          const runs = Array.from(p.getElementsByTagNameNS("*", "r"));
-          if (pText && pText.length < 90 && !/heading/i.test(styleVal) && runs.length > 0) {
-            const firstRunBold = runs[0].getElementsByTagNameNS("*", "b")[0];
-            const firstRunSz = runs[0].getElementsByTagNameNS("*", "sz")[0];
-            const halfPts = firstRunSz ? parseInt(firstRunSz.getAttribute("w:val") || firstRunSz.getAttribute("val") || "22", 10) : 22;
-            if (firstRunBold && halfPts >= 28) {
-              let pPr = p.getElementsByTagNameNS("*", "pPr")[0];
-              if (!pPr) {
-                pPr = xmlDoc.createElementNS(W_NS, "w:pPr");
-                p.insertBefore(pPr, p.firstChild);
-              }
-              let ps = pPr.getElementsByTagNameNS("*", "pStyle")[0];
-              if (!ps) {
-                ps = xmlDoc.createElementNS(W_NS, "w:pStyle");
-                pPr.insertBefore(ps, pPr.firstChild);
-              }
-              ps.setAttribute("w:val", "Heading2");
-            }
+        // 3. Patch user-selected heading promotions
+        const allParas = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
+        state.headingItems.forEach(hItem => {
+          const p = allParas[hItem.paraIndex];
+          if (!p || hItem.selectedStyle === "Normal") return;
+          let pPr = p.getElementsByTagNameNS("*", "pPr")[0];
+          if (!pPr) {
+            pPr = xmlDoc.createElementNS(W_NS, "w:pPr");
+            p.insertBefore(pPr, p.firstChild);
           }
+          let ps = pPr.getElementsByTagNameNS("*", "pStyle")[0];
+          if (!ps) {
+            ps = xmlDoc.createElementNS(W_NS, "w:pStyle");
+            pPr.insertBefore(ps, pPr.firstChild);
+          }
+          ps.setAttribute("w:val", hItem.selectedStyle);
         });
 
-        // Patch table headers (<w:tblHeader/>) & blank cells ("NA")
+        // 4. Patch table headers (<w:tblHeader/>) & blank cells ("NA")
         Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl")).forEach(tbl => {
           const rows = Array.from(tbl.getElementsByTagNameNS("*", "tr"));
-          if (rows.length > 0) {
+          if (state.mech.tableHeaders && rows.length > 0) {
             const firstRow = rows[0];
             let trPr = firstRow.getElementsByTagNameNS("*", "trPr")[0];
             if (!trPr) {
@@ -1154,39 +1429,42 @@
               trPr.appendChild(th);
             }
           }
-          rows.slice(1).forEach(r => {
-            Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
-              const tEls = Array.from(tc.getElementsByTagNameNS("*", "t"));
-              const txt = tEls.map(t => t.textContent || "").join("").trim();
-              if (!txt) {
-                if (tEls[0]) {
-                  tEls[0].textContent = "NA";
-                } else {
-                  let p = tc.getElementsByTagNameNS("*", "p")[0];
-                  if (!p) {
-                    p = xmlDoc.createElementNS(W_NS, "w:p");
-                    tc.appendChild(p);
+          if (state.mech.fillBlankCells) {
+            rows.slice(1).forEach(r => {
+              Array.from(r.getElementsByTagNameNS("*", "tc")).forEach(tc => {
+                const tEls = Array.from(tc.getElementsByTagNameNS("*", "t"));
+                const txt = tEls.map(t => t.textContent || "").join("").trim();
+                if (!txt) {
+                  if (tEls[0]) {
+                    tEls[0].textContent = state.blankCellToken || "NA";
+                  } else {
+                    let p = tc.getElementsByTagNameNS("*", "p")[0];
+                    if (!p) {
+                      p = xmlDoc.createElementNS(W_NS, "w:p");
+                      tc.appendChild(p);
+                    }
+                    const run = xmlDoc.createElementNS(W_NS, "w:r");
+                    const t = xmlDoc.createElementNS(W_NS, "w:t");
+                    t.textContent = state.blankCellToken || "NA";
+                    run.appendChild(t);
+                    p.appendChild(run);
                   }
-                  const run = xmlDoc.createElementNS(W_NS, "w:r");
-                  const t = xmlDoc.createElementNS(W_NS, "w:t");
-                  t.textContent = "NA";
-                  run.appendChild(t);
-                  p.appendChild(run);
                 }
-              }
+              });
             });
-          });
+          }
         });
 
-        // Left-align justified paragraphs
-        Array.from(xmlDoc.getElementsByTagNameNS("*", "jc")).forEach(jc => {
-          const v = (jc.getAttribute("w:val") || jc.getAttribute("val") || "").toLowerCase();
-          if (v === "both" || v === "justify") jc.setAttribute("w:val", "left");
-        });
+        // 5. Left-align justified paragraphs
+        if (state.mech.leftAlign) {
+          Array.from(xmlDoc.getElementsByTagNameNS("*", "jc")).forEach(jc => {
+            const v = (jc.getAttribute("w:val") || jc.getAttribute("val") || "").toLowerCase();
+            if (v === "both" || v === "justify") jc.setAttribute("w:val", "left");
+          });
+        }
 
         state.zipEntries.set("word/document.xml", serializer.serializeToString(xmlDoc));
 
-        // Patch word/settings.xml language
         if (state.zipEntries.has("word/settings.xml")) {
           const setDoc = parser.parseFromString(decoder.decode(state.zipEntries.get("word/settings.xml")), "application/xml");
           let tfl = setDoc.getElementsByTagNameNS("*", "themeFontLang")[0];
@@ -1198,8 +1476,7 @@
           state.zipEntries.set("word/settings.xml", serializer.serializeToString(setDoc));
         }
 
-        // Patch docProps/core.xml title
-        if (state.zipEntries.has("docProps/core.xml")) {
+        if (state.mech.syncTitle && state.zipEntries.has("docProps/core.xml")) {
           const coreDoc = parser.parseFromString(decoder.decode(state.zipEntries.get("docProps/core.xml")), "application/xml");
           let titleEl = coreDoc.getElementsByTagNameNS("*", "title")[0];
           if (!titleEl) {
@@ -1213,7 +1490,6 @@
         const outBlob = await writeZipArchive(state.zipEntries);
         triggerDownload(outBlob, `${stem}_ADA.docx`);
       } else {
-        // Build a real, valid .docx from the built-in sample
         const sampleEntries = buildMinimalValidDocxEntries();
         const outBlob = await writeZipArchive(sampleEntries);
         triggerDownload(outBlob, `${stem}_ADA.docx`);
@@ -1234,7 +1510,7 @@
       entries.set("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
 </Relationships>`);
       entries.set("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -1260,7 +1536,7 @@
         file: state.fileName,
         document_title: state.docTitle,
         language: state.docLang,
-        auto_fixed_bucket_2: state.autoFixedList,
+        mechanical_rules_enabled: state.mech,
         human_reviewed_images: state.images.map(i => ({
           name: i.name,
           location: i.location,
@@ -1269,7 +1545,8 @@
           char_length: (i.altText || "").length,
           max_ceiling: 141
         })),
-        human_reviewed_contrast: state.contrastItems
+        human_reviewed_contrast: state.contrastItems,
+        human_reviewed_headings: state.headingItems
       };
       const stem = state.fileName.replace(/\.(docx|html|htm)$/i, "");
       triggerDownload(new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" }), `${stem}_ADA_Audit.json`);
@@ -1286,7 +1563,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
-    // Enable drag-and-drop anywhere on page
     window.addEventListener("dragover", e => e.preventDefault());
     window.addEventListener("drop", e => {
       e.preventDefault();
@@ -1295,7 +1571,6 @@
       }
     });
 
-    // Boot with sample policy brief
     loadBuiltInSampleDocx();
   </script>
 </body>

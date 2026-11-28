@@ -313,6 +313,14 @@ def main():
 
     # ── Row Series 1: Images & Chart Alt Text (Bucket 3) ────────────────────
     image_decisions: dict[int, dict[str, object]] = {}
+    mark_all_images_dec = False
+    if inspection.images:
+        mark_all_images_dec = st.checkbox(
+            'Mark ALL images as purely decorative (descr="" + screen-reader skip)',
+            value=False,
+            key="batch_all_images_dec",
+        )
+        st.markdown('<div style="border-bottom: 1px solid #E2E8F0; margin: 6px 0 22px 0;"></div>', unsafe_allow_html=True)
     for img in inspection.images:
         g_col, main_col = st.columns([1, 3.3], gap="large")
         with g_col:
@@ -342,7 +350,7 @@ def main():
                 label_visibility="collapsed",
                 key=f"img_alt_{img.index}",
             )
-            default_dec = img.is_decorative or (img.is_floating and not img.current_alt)
+            default_dec = mark_all_images_dec or img.is_decorative or (img.is_floating and not img.current_alt)
             c_audio, c_dec = st.columns([2.4, 1.2])
             with c_audio:
                 st.caption(f'\U0001f50a Announces: *"Graphic: {alt_val}"*')
