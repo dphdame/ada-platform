@@ -454,14 +454,14 @@
             <div class="ed-col-label">STEP 2 &middot; REVIEW &amp; ACCEPT</div>
             <div class="ed-col-heading">Accept or Edit Suggested Fixes</div>
             <div class="ed-col-body">
-              Formatting rules (table headers, blank cells, left alignment, and language tags) are fixed automatically. For images, colors, headings, and links, click <strong>Use Suggestion</strong> or type your own wording.
+              Formatting rules (table headers, blank cells, left alignment, and language tags) are fixed automatically. For images, colors, headings, and links, accept the suggested fix or type your own wording.
             </div>
           </div>
           <div>
-            <div class="ed-col-label">STEP 3 &middot; SAVE UPDATED FILE</div>
-            <div class="ed-col-heading">Download or Save to Folder</div>
+            <div class="ed-col-label">STEP 3 &middot; DOWNLOAD</div>
+            <div class="ed-col-heading">Download Corrected Document</div>
             <div class="ed-col-body">
-              When finished, click <strong>Download Fixed File</strong> (or <strong>Save to Folder&hellip;</strong>) at the bottom of the review list to save your corrected document.
+              When finished, click <strong>Download Corrected Document</strong> at the bottom of the review list to save your accessible file.
             </div>
           </div>
         </div>
@@ -518,8 +518,7 @@
           <span>Format: <strong style="color: var(--ui-navy);" id="surface-label">Word (.docx)</strong></span>
           <span style="color: var(--ui-ink-muted);">|</span>
           <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">7 of 10 Checks Verified</span>
-          <button type="button" class="ed-btn-secondary" id="btn-save-as" onclick="exportRemediatedFile(true)" title="Open folder save dialog to save or overwrite in place">Save to Folder&hellip;</button>
-          <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile(false)">Download Fixed .DOCX &rarr;</button>
+          <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
         </div>
       </header>
 
@@ -549,37 +548,38 @@
           </label>
         </div>
         <div style="display: flex; gap: 12px; align-items: center;">
-          <button type="button" class="ed-btn-secondary" onclick="prefillAllSuggestedDrafts()">Fill In All Suggested Fixes (Then Confirm Below)</button>
+          <button type="button" class="ed-btn-secondary" id="btn-prefill-all" onclick="prefillAllSuggestedDrafts()">Pre-Fill Suggestions for All Items</button>
         </div>
       </section>
 
       <div id="human-rows-container"></div>
 
-      <!-- STEP 3: BOTTOM FINISH & SAVE BAR -->
-      <section class="ed-finish-bar" aria-label="Step 3: Save or download your updated file">
+      <!-- STEP 3: BOTTOM FINISH & DOWNLOAD BAR -->
+      <section class="ed-finish-bar" aria-label="Step 3: Download your corrected document">
         <div>
-          <div class="ed-row-index" style="margin-bottom: 4px;">STEP 3 OF 3 &middot; SAVE UPDATED FILE</div>
-          <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Your original file is untouched until you save.</div>
+          <div class="ed-row-index" style="margin-bottom: 4px;">STEP 3 OF 3 &middot; DOWNLOAD</div>
+          <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Your original file is untouched.</div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
           <div>
-            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Review the items above, then download your updated file</div>
+            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Review the items above, then download your corrected document</div>
             <div style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 2px;" id="finish-bar-sub">
-              Click <strong>Download Fixed File</strong> to save to your Downloads folder, or <strong>Save to Folder&hellip;</strong> to choose where to save it.
+              Click <strong>Download Corrected Document</strong> to save your updated file.
             </div>
           </div>
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="ed-btn-secondary" onclick="downloadAuditReceipt()">Audit Log (.json)</button>
-            <button type="button" class="ed-btn-secondary" onclick="exportRemediatedFile(true)">Save to Folder&hellip;</button>
-            <button type="button" class="ed-btn-primary" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Fixed .DOCX &rarr;</button>
+            <button type="button" class="ed-btn-primary" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
           </div>
         </div>
       </section>
 
       <section class="ed-drawer" id="audit-drawer" aria-label="Screen-reader transcript and metadata overrides">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;">
           <h2 style="font-family: Georgia, serif; font-size: 19px; color: var(--ui-navy);">10-Check Breakdown, Document Metadata &amp; Screen-Reader Preview</h2>
-          <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()">Close settings &uarr;</button>
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <button type="button" class="ed-text-btn" onclick="downloadAuditReceipt()">Download Technical Audit Log (.json)</button>
+            <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()">Close settings &uarr;</button>
+          </div>
         </div>
         <p style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 6px;">
           <strong>How verification works:</strong> The 10 checks below test the actual exported file. Items that involve document meaning (image descriptions, decorative flags, heading levels, and link titles) require your confirmation on each row above.
@@ -2823,17 +2823,18 @@
         tex: "LaTeX (.tex)",
         html: "Web HTML (.html)"
       };
-      const extUpperMap = {
-        docx: ".DOCX",
-        pptx: ".PPTX",
-        tex: ".TEX",
-        html: ".HTML"
-      };
-      const extLabel = extUpperMap[state.mode] || ".DOCX";
       document.getElementById("surface-label").textContent = surfaceMap[state.mode] || "Word (.docx)";
-      document.getElementById("btn-download-main").innerHTML = `Download Fixed ${extLabel} &rarr;`;
+      document.getElementById("btn-download-main").innerHTML = "Download Corrected Document &rarr;";
       const bottomBtn = document.getElementById("btn-download-bottom");
-      if (bottomBtn) bottomBtn.innerHTML = `Download Fixed ${extLabel} &rarr;`;
+      if (bottomBtn) bottomBtn.innerHTML = "Download Corrected Document &rarr;";
+
+      const totalReviewItems = state.images.length + state.contrastItems.length + state.headingItems.length + state.weakLinks.length;
+      const prefillBtn = document.getElementById("btn-prefill-all");
+      if (prefillBtn) {
+        prefillBtn.textContent = totalReviewItems > 0
+          ? `Pre-Fill Suggestions for All ${totalReviewItems} Items`
+          : "Pre-Fill All Suggestions";
+      }
 
       const pdfBanner = document.getElementById("pdf-diagnostic-banner");
       if (state.pdfReport) {
@@ -2899,7 +2900,7 @@
         const suggestionHtml = needsSuggestionBtn
           ? `<div class="ed-suggest-line">
                <span>Suggested description: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
-               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Use Suggestion &rarr;</button>
+               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Use This Description (Item ${String(rowNum).padStart(2, "0")}) &rarr;</button>
              </div>`
           : "";
 
@@ -3064,7 +3065,7 @@
             <p class="ed-rule-note">Screen-reader users often scan a list of links out of context. Replace "click here" with the name of the page or dataset:</p>
             ${showSuggest ? `<div class="ed-suggest-line">
               <span>Suggested link text: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
-              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Use Suggestion &rarr;</button>
+              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Use This Link Name (Item ${String(rowNum).padStart(2, "0")}) &rarr;</button>
             </div>` : ""}
             <input type="text" id="link-input-${lIdx}" class="ed-line-input" aria-label="Descriptive text for ${escapeHtml(lk.location)}" oninput="updateWeakLink(${lIdx}, this.value)">
             <div class="ed-line-meta">
@@ -3196,23 +3197,23 @@
       const unresolved = evalRes.totalChecks - evalRes.passedCount;
       if (evalRes.allPassed) {
         gateEl.style.color = "var(--ui-teal-verified)";
-        gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Verified — Ready to Save`;
+        gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Verified — Ready to Download`;
         if (finishHead) {
           finishHead.style.color = "var(--ui-teal-verified)";
           finishHead.textContent = `✓ All ${evalRes.totalChecks} accessibility checks verified — your file is ready`;
         }
         if (finishSub) {
-          finishSub.textContent = "Click Download Fixed File below, or click Save to Folder… to pick where to save it on your computer.";
+          finishSub.textContent = "Click Download Corrected Document to save your updated file.";
         }
       } else {
         gateEl.style.color = "var(--ui-rust-label)";
         gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified (${unresolved} Left Below)`;
         if (finishHead) {
           finishHead.style.color = "var(--ui-navy)";
-          finishHead.textContent = `Review the remaining ${unresolved} check${unresolved === 1 ? "" : "s"} above, then save your updated file`;
+          finishHead.textContent = `Review the remaining ${unresolved} check${unresolved === 1 ? "" : "s"} above, then download your corrected document`;
         }
         if (finishSub) {
-          finishSub.textContent = "Accept or edit the items above until all 10 checks are verified, then click Download Fixed File.";
+          finishSub.textContent = "Accept or edit the items above until all 10 checks are verified, then click Download Corrected Document.";
         }
       }
 
