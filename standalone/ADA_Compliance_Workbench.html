@@ -2792,8 +2792,8 @@
       const prefillBtn = document.getElementById("btn-prefill-all");
       if (prefillBtn) {
         prefillBtn.textContent = totalReviewItems > 0
-          ? `Pre-Fill Suggestions for All ${totalReviewItems} Items`
-          : "Pre-Fill All Suggestions";
+          ? `Accept All ${totalReviewItems} Suggested Fixes`
+          : "Accept All Suggested Fixes";
       }
 
       const pdfBanner = document.getElementById("pdf-diagnostic-banner");
@@ -2854,12 +2854,15 @@
           ? `<img src="${escapeHtml(img.imgUrl)}" alt="Preview of ${safeName}">`
           : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${safeName}]</div>`;
 
-        // Hide suggestion once a valid description is already entered
-        const needsSuggestionBtn = !img.decorative && img.suggestedAlt && !isAltTextStructurallyClean(img.altText);
-        const suggestionHtml = needsSuggestionBtn
+        // Always display the suggested fix when one exists so the user never loses the Accept Suggestion button
+        const hasImgSuggestion = !img.decorative && Boolean(img.suggestedAlt);
+        const isImgSuggestionAccepted = hasImgSuggestion && (img.altText || "").trim() === img.suggestedAlt.trim();
+        const suggestionHtml = hasImgSuggestion
           ? `<div class="ed-suggest-line">
-               <span>Suggested: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
-               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Use This Description &rarr;</button>
+               <span>Suggested fix: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
+               ${isImgSuggestionAccepted
+                 ? `<span style="font-weight:700;color:var(--ui-teal-verified);">&#10003; Suggestion Applied</span>`
+                 : `<button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Accept Suggestion &rarr;</button>`}
              </div>`
           : "";
 
@@ -2911,13 +2914,14 @@
       state.contrastItems.forEach((cItem, cIdx) => {
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
-        const dotsHtml = BRAND_SWATCHES.map(sw => {
+        const dotsHtml = BRAND_SWATCHES.map((sw, sIdx) => {
           const r = contrastRatio(sw.hex, cItem.bgHex);
           const isActive = cItem.selectedHex.toUpperCase() === sw.hex.toUpperCase();
+          const sugTag = sIdx === 0 ? " · Suggested" : "";
           return `
             <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectContrastColor(${cIdx}, '${sw.hex}')">
               <span class="ed-dot" style="background: ${sw.hex};" aria-hidden="true"></span>
-              <span>${escapeHtml(sw.name)} (${r}:1)</span>
+              <span>${escapeHtml(sw.name)} (${r}:1${sugTag})</span>
             </button>
           `;
         }).join("");
@@ -2948,7 +2952,7 @@
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
         const styleChoices = [
-          { label: "Heading 2 (Recommended)", val: "Heading2", color: "#1B2A4A" },
+          { label: "Heading 2 (Suggested)", val: "Heading2", color: "#1B2A4A" },
           { label: "Heading 3", val: "Heading3", color: "#3E5872" },
           { label: "Keep as Normal Text", val: "Normal", color: "#4A4A5A" }
         ];
@@ -2990,7 +2994,8 @@
         const isStructValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
         const statusColor = isStructValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
         const statusLabel = isStructValid ? "✓ Ready" : 'Replace "click here"';
-        const showSuggest = lk.suggestedText && !isStructValid;
+        const hasLinkSuggestion = Boolean(lk.suggestedText);
+        const isLinkSuggestionAccepted = hasLinkSuggestion && (lk.newText || "").trim() === lk.suggestedText.trim();
 
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
@@ -3005,9 +3010,11 @@
               <h2 class="ed-row-heading">Replace vague "${escapeHtml(lk.oldText)}" link with destination name</h2>
               <span class="ed-char-counter" id="link-status-${lIdx}" style="color: ${statusColor};">${escapeHtml(statusLabel)}</span>
             </div>
-            ${showSuggest ? `<div class="ed-suggest-line">
-              <span>Suggested: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
-              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Use This Link Name &rarr;</button>
+            ${hasLinkSuggestion ? `<div class="ed-suggest-line">
+              <span>Suggested fix: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
+              ${isLinkSuggestionAccepted
+                ? `<span style="font-weight:700;color:var(--ui-teal-verified);">&#10003; Suggestion Applied</span>`
+                : `<button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Accept Suggestion &rarr;</button>`}
             </div>` : ""}
             <input type="text" id="link-input-${lIdx}" class="ed-line-input" aria-label="Descriptive text for ${escapeHtml(lk.location)}" oninput="updateWeakLink(${lIdx}, this.value)">
           </div>
@@ -3171,7 +3178,11 @@
       const summaryLine = `${autoCount} auto-fixes, ${imgFixedCount} image update(s), ${colFixedCount} color fix(es), ${hdrFixedCount} heading(s), ${lnkFixedCount} link name(s).`;
 
       if (state.changesApplied) {
-        if (applyBtn) applyBtn.style.display = "none";
+        if (applyBtn) {
+          applyBtn.style.display = "inline-block";
+          applyBtn.className = "ed-btn-secondary";
+          applyBtn.innerHTML = "&#10003; Changes Applied";
+        }
         if (dlBtn) dlBtn.style.display = "inline-block";
         if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-teal-verified)";
         if (stepLabel) {
@@ -3196,7 +3207,11 @@
           if (finishSub) finishSub.textContent = `Applied: ${summaryLine}`;
         }
       } else {
-        if (applyBtn) applyBtn.style.display = "inline-block";
+        if (applyBtn) {
+          applyBtn.style.display = "inline-block";
+          applyBtn.className = "ed-btn-primary";
+          applyBtn.innerHTML = "Apply Selected Changes &rarr;";
+        }
         if (dlBtn) dlBtn.style.display = "none";
         if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-navy)";
         if (stepLabel) {
