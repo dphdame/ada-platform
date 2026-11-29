@@ -510,7 +510,7 @@
           <div style="margin-bottom: 6px; display: flex; gap: 14px; align-items: center;">
             <button type="button" class="ed-text-btn" onclick="showStartScreen()">&larr; Start over / Drop another file</button>
             <span style="color: var(--ui-hairline);">|</span>
-            <span class="ed-eyebrow" style="margin-bottom: 0;" id="masthead-eyebrow">STEP 2 OF 3 &middot; REVIEW &amp; ACCEPT FIXES</span>
+            <span class="ed-eyebrow" style="margin-bottom: 0;" id="masthead-eyebrow">STEP 2 OF 3 &middot; REVIEW &amp; CHOOSE FIXES</span>
           </div>
           <h2 class="ed-title" id="doc-title-heading">draft_brief.docx</h2>
         </div>
@@ -518,7 +518,6 @@
           <span>Format: <strong style="color: var(--ui-navy);" id="surface-label">Word (.docx)</strong></span>
           <span style="color: var(--ui-ink-muted);">|</span>
           <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">7 of 10 Checks Verified</span>
-          <button type="button" class="ed-btn-primary" id="btn-download-main" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
         </div>
       </header>
 
@@ -527,16 +526,16 @@
       <section class="ed-ledger-block" aria-label="Automatic formatting fixes">
         <div class="ed-ledger-top" style="margin-bottom: 6px;">
           <div>
-            <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; 4 automatic formatting fixes will be applied when you download:</strong>
+            <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; 4 automatic formatting fixes will be applied:</strong>
             <span style="color: var(--ui-ink-muted);">Document title, language tag (<code>en-US</code>), table headers &amp; blank cells (<code>"NA"</code>), and left-aligned text.</span>
           </div>
           <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">Customize settings &amp; screen-reader preview &darr;</button>
         </div>
         <div class="ed-mech-toggles">
-          <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; renderWorkbench();"> Match document title to main heading</label>
-          <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; renderWorkbench();"> Mark top row of tables as header row</label>
-          <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; renderWorkbench();"> Fill empty table cells with <code>"NA"</code></label>
-          <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; renderWorkbench();"> Left-align justified paragraphs</label>
+          <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; state.changesApplied = false; renderWorkbench();"> Match document title to main heading</label>
+          <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; state.changesApplied = false; renderWorkbench();"> Mark top row of tables as header row</label>
+          <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; state.changesApplied = false; renderWorkbench();"> Fill empty table cells with <code>"NA"</code></label>
+          <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; state.changesApplied = false; renderWorkbench();"> Left-align justified paragraphs</label>
         </div>
       </section>
 
@@ -544,7 +543,7 @@
         <div class="ed-batch-left">
           <label class="ed-batch-check">
             <input type="checkbox" id="batch-all-decorative" onchange="stageAllImagesCandidateDecorative(this.checked)">
-            <span>All images in this file are decorative icons or dividers (no alt text needed — confirm each image below; uncheck to restore)</span>
+            <span>All images in this file are decorative icons or dividers (no alt text needed — uncheck to restore)</span>
           </label>
         </div>
         <div style="display: flex; gap: 12px; align-items: center;">
@@ -554,21 +553,41 @@
 
       <div id="human-rows-container"></div>
 
-      <!-- STEP 3: BOTTOM FINISH & DOWNLOAD BAR -->
-      <section class="ed-finish-bar" aria-label="Step 3: Download your corrected document">
+      <!-- END OF STEP 2: COMMIT DECISIONS BAR -->
+      <section class="ed-finish-bar" aria-label="Finish Step 2: Apply your selected changes">
         <div>
-          <div class="ed-row-index" style="margin-bottom: 4px;">STEP 3 OF 3 &middot; DOWNLOAD</div>
+          <div class="ed-row-index" style="margin-bottom: 4px;">FINISH STEP 2 &middot; APPLY CHOICES</div>
+          <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Confirm you are done deciding what to change.</div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+          <div>
+            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ui-navy);" id="apply-bar-heading">Done deciding which changes to implement?</div>
+            <div style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 2px;" id="apply-bar-sub">
+              Click <strong>Apply Selected Changes</strong> to build your updated document and unlock Step 3 (Download).
+            </div>
+          </div>
+          <div>
+            <button type="button" class="ed-btn-primary" id="btn-apply-changes" onclick="applySelectedChanges()">Apply Selected Changes &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: SINGLE DOWNLOAD BAR (Revealed after clicking Apply Selected Changes) -->
+      <section class="ed-finish-bar" id="step3-download-section" style="display: none; border-top: 2px solid var(--ui-teal-verified); margin-top: 20px; padding-top: 24px;" aria-label="Step 3: Download your corrected document">
+        <div>
+          <div class="ed-row-index" style="margin-bottom: 4px; color: var(--ui-teal-verified);">STEP 3 OF 3 &middot; DOWNLOAD</div>
           <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Your original file is untouched.</div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
           <div>
-            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Review the items above, then download your corrected document</div>
+            <div style="font-family: Georgia, serif; font-size: 19px; font-weight: 700; color: var(--ui-teal-verified);" id="finish-bar-heading">&#10003; Changes applied — your corrected document is ready</div>
+            <div style="font-size: 13.5px; color: var(--ui-ink); margin-top: 4px;" id="applied-changes-summary"></div>
             <div style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 2px;" id="finish-bar-sub">
               Click <strong>Download Corrected Document</strong> to save your updated file.
             </div>
           </div>
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="ed-btn-primary" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
+            <button type="button" class="ed-btn-primary" style="background: var(--ui-teal-verified); border-color: var(--ui-teal-verified);" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
           </div>
         </div>
       </section>
@@ -904,6 +923,7 @@
     // Application State
     let state = {
       hasLoadedFile: false,
+      changesApplied: false,
       mode: "docx",
       isSampleDemo: true,
       fileName: "draft_brief.docx",
@@ -938,6 +958,7 @@
 
     function showStartScreen() {
       state.hasLoadedFile = false;
+      state.changesApplied = false;
       document.getElementById("start-screen").style.display = "block";
       document.getElementById("workspace-screen").style.display = "none";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -948,6 +969,7 @@
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       state.hasLoadedFile = true;
+      state.changesApplied = false;
       state.mode = "docx";
       state.isSampleDemo = true;
       state.fileName = "draft_brief.docx";
@@ -1005,6 +1027,7 @@
       ));
 
       state.hasLoadedFile = true;
+      state.changesApplied = false;
       state.mode = "pptx";
       state.isSampleDemo = true;
       state.fileName = "canva_community_deck.pptx";
@@ -1017,6 +1040,7 @@
 
     async function loadBuiltInSampleTex() {
       state.hasLoadedFile = true;
+      state.changesApplied = false;
       state.mode = "tex";
       state.isSampleDemo = true;
       state.fileName = "policy_brief.tex";
@@ -1044,6 +1068,7 @@
       const file = editableFile || pdfFile;
       if (!file) return;
       state.hasLoadedFile = true;
+      state.changesApplied = false;
 
       if (editableFile) {
         state.fileName = editableFile.name;
@@ -2824,7 +2849,6 @@
         html: "Web HTML (.html)"
       };
       document.getElementById("surface-label").textContent = surfaceMap[state.mode] || "Word (.docx)";
-      document.getElementById("btn-download-main").innerHTML = "Download Corrected Document &rarr;";
       const bottomBtn = document.getElementById("btn-download-bottom");
       if (bottomBtn) bottomBtn.innerHTML = "Download Corrected Document &rarr;";
 
@@ -3189,31 +3213,87 @@
       renderWorkbench();
     }
 
+    function applySelectedChanges() {
+      // Confirm all items where the author has chosen or accepted a valid value
+      state.images.forEach(img => {
+        if (img.decorative || isAltTextStructurallyClean(img.altText)) {
+          img.reviewed = true;
+        }
+      });
+      state.headingItems.forEach(h => {
+        if (h.selectedStyle === "Heading2" || h.selectedStyle === "Heading3") {
+          h.reviewed = true;
+        }
+      });
+      state.weakLinks.forEach(lk => {
+        const v = (lk.newText || "").trim();
+        if (v.length > 0 && !WEAK_LINK_RE.test(v) && !/^https?:\/\//i.test(v)) {
+          lk.reviewed = true;
+        }
+      });
+      state.changesApplied = true;
+      renderWorkbench();
+      const step3El = document.getElementById("step3-download-section");
+      if (step3El && typeof step3El.scrollIntoView === "function") {
+        step3El.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     function updateGateBadgeAndTranscript() {
       const evalRes = evaluateActiveChecks();
       const gateEl = document.getElementById("gate-status-label");
       const finishHead = document.getElementById("finish-bar-heading");
       const finishSub = document.getElementById("finish-bar-sub");
+      const step3Section = document.getElementById("step3-download-section");
+      const applyBtn = document.getElementById("btn-apply-changes");
+      const applyHead = document.getElementById("apply-bar-heading");
+      const summaryEl = document.getElementById("applied-changes-summary");
       const unresolved = evalRes.totalChecks - evalRes.passedCount;
+
+      if (step3Section) {
+        step3Section.style.display = state.changesApplied ? "grid" : "none";
+      }
+      if (applyBtn) {
+        applyBtn.innerHTML = state.changesApplied
+          ? "&#10003; Changes Applied (Click to Re-Apply)"
+          : "Apply Selected Changes &rarr;";
+      }
+      if (applyHead) {
+        applyHead.textContent = state.changesApplied
+          ? "Your selected changes have been applied below"
+          : "Done deciding which changes to implement?";
+      }
+
+      const autoCount = [state.mech.syncTitle, state.mech.tableHeaders, state.mech.fillBlankCells, state.mech.leftAlign].filter(Boolean).length;
+      const imgFixedCount = state.images.filter(i => i.reviewed && (i.decorative || isAltTextStructurallyClean(i.altText))).length;
+      const colFixedCount = state.contrastItems.filter(c => c.selectedRatio >= c.requiredRatio).length;
+      const hdrFixedCount = state.headingItems.filter(h => h.reviewed && h.selectedStyle !== "Normal").length;
+      const lnkFixedCount = state.weakLinks.filter(l => l.reviewed).length;
+      if (summaryEl) {
+        summaryEl.textContent = `Summary of applied updates: ${autoCount} automatic formatting rule(s), ${imgFixedCount} image update(s), ${colFixedCount} color contrast fix(es), ${hdrFixedCount} heading promotion(s), and ${lnkFixedCount} link label(s).`;
+      }
+
       if (evalRes.allPassed) {
         gateEl.style.color = "var(--ui-teal-verified)";
-        gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Verified — Ready to Download`;
+        gateEl.textContent = state.changesApplied
+          ? `✓ All ${evalRes.totalChecks} Checks Verified — Ready to Download Below`
+          : `✓ All ${evalRes.totalChecks} Checks Ready — Click Apply Selected Changes Below`;
         if (finishHead) {
           finishHead.style.color = "var(--ui-teal-verified)";
-          finishHead.textContent = `✓ All ${evalRes.totalChecks} accessibility checks verified — your file is ready`;
+          finishHead.textContent = `✓ Changes applied — all ${evalRes.totalChecks} accessibility checks verified`;
         }
         if (finishSub) {
           finishSub.textContent = "Click Download Corrected Document to save your updated file.";
         }
       } else {
         gateEl.style.color = "var(--ui-rust-label)";
-        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified (${unresolved} Left Below)`;
+        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Ready (${unresolved} Left Below)`;
         if (finishHead) {
-          finishHead.style.color = "var(--ui-navy)";
-          finishHead.textContent = `Review the remaining ${unresolved} check${unresolved === 1 ? "" : "s"} above, then download your corrected document`;
+          finishHead.style.color = "var(--ui-rust-label)";
+          finishHead.textContent = `Changes applied (${evalRes.passedCount} of ${evalRes.totalChecks} checks verified — ${unresolved} item${unresolved === 1 ? "" : "s"} above still unresolved)`;
         }
         if (finishSub) {
-          finishSub.textContent = "Accept or edit the items above until all 10 checks are verified, then click Download Corrected Document.";
+          finishSub.textContent = "You can download this draft now, or finish the remaining items above and click Apply Selected Changes again.";
         }
       }
 
