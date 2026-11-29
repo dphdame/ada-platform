@@ -415,11 +415,11 @@
     <div id="start-screen">
       <header class="ed-masthead" style="margin-bottom: 12px;">
         <div>
-          <div class="ed-eyebrow">DOCUMENT ACCESSIBILITY CHECKER &amp; FIXER &middot; RUNS PRIVATELY IN YOUR BROWSER</div>
+          <div class="ed-eyebrow">DOCUMENT ACCESSIBILITY CHECKER &amp; FIXER</div>
           <h1 class="ed-title">Check &amp; Fix Document Accessibility</h1>
         </div>
         <div class="ed-masthead-right">
-          <span style="color: var(--ui-ink-muted); font-size: 13px;">Zero installation &middot; Files never leave your computer</span>
+          <span style="color: var(--ui-ink-muted); font-size: 13px;">Runs privately in your browser &middot; Zero installation</span>
         </div>
       </header>
 
@@ -435,67 +435,25 @@
         >
           <div class="ed-drop-title">Drag and drop your file here</div>
           <div class="ed-drop-sub">
-            Supports <strong>Word (<code>.docx</code>)</strong>, <strong>PowerPoint &amp; Canva Decks (<code>.pptx</code>)</strong>, <strong>LaTeX (<code>.tex</code>)</strong>, <strong>Web HTML (<code>.html</code>)</strong>, or <strong>PDF (<code>.pdf</code>)</strong>
+            Word (<code>.docx</code>), PowerPoint &amp; Canva (<code>.pptx</code>), LaTeX (<code>.tex</code>), Web HTML (<code>.html</code>), or PDF (<code>.pdf</code>)
           </div>
           <button type="button" class="ed-btn-primary" onclick="event.stopPropagation(); document.getElementById('file-input').click();">
-            Choose a File from Your Computer or OneDrive &rarr;
+            Choose a File &rarr;
           </button>
         </div>
 
-        <div class="ed-three-col" aria-label="How this tool works in 3 steps">
-          <div>
-            <div class="ed-col-label">STEP 1 &middot; DROP YOUR FILE</div>
-            <div class="ed-col-heading">Instant Local Scan</div>
-            <div class="ed-col-body">
-              Drop your file into the box above. Your browser checks 10 accessibility requirements (image descriptions, color contrast, headings, links, table headers, and language tags).
-            </div>
-          </div>
-          <div>
-            <div class="ed-col-label">STEP 2 &middot; REVIEW &amp; ACCEPT</div>
-            <div class="ed-col-heading">Accept or Edit Suggested Fixes</div>
-            <div class="ed-col-body">
-              Formatting rules (table headers, blank cells, left alignment, and language tags) are fixed automatically. For images, colors, headings, and links, accept the suggested fix or type your own wording.
-            </div>
-          </div>
-          <div>
-            <div class="ed-col-label">STEP 3 &middot; DOWNLOAD</div>
-            <div class="ed-col-heading">Download Corrected Document</div>
-            <div class="ed-col-body">
-              When finished, click <strong>Download Corrected Document</strong> at the bottom of the review list to save your accessible file.
-            </div>
-          </div>
+        <div style="font-size: 13.5px; color: var(--ui-ink-muted); padding-bottom: 20px; border-bottom: 1px solid var(--ui-hairline); margin-bottom: 18px; line-height: 1.55;">
+          <strong style="color: var(--ui-navy);">Using Canva?</strong> Export from Canva as <strong>Microsoft PowerPoint (<code>.pptx</code>)</strong> instead of a flattened PDF, then drop that <code>.pptx</code> here.
+          <span style="margin: 0 8px; color: var(--ui-hairline);">|</span>
+          <strong style="color: var(--ui-navy);">Using LaTeX?</strong> Drop your <code>.tex</code> file (optionally with its <code>.pdf</code>).
         </div>
 
-        <div class="ed-three-col" aria-label="Tips by document format">
-          <div>
-            <div class="ed-col-label" style="color: var(--ui-navy);">WORD &amp; HTML</div>
-            <div class="ed-col-heading">Word (<code>.docx</code>) &amp; Web (<code>.html</code>)</div>
-            <div class="ed-col-body">
-              Drop any Word document or Drupal HTML page directly. You can mark decorative images in one click, write 1-sentence chart descriptions, and fix low-contrast text colors.
-            </div>
-          </div>
-          <div>
-            <div class="ed-col-label" style="color: var(--ui-navy);">POWERPOINT &amp; CANVA</div>
-            <div class="ed-col-heading">Slides &amp; Canva Designs (<code>.pptx</code>)</div>
-            <div class="ed-col-body">
-              <strong>Using Canva?</strong> In Canva, click <strong>Share &rarr; Download &rarr; Microsoft PowerPoint (<code>.pptx</code>)</strong> instead of exporting a flattened PDF. Drop that <code>.pptx</code> here, fix it, and save as a tagged PDF in PowerPoint.
-            </div>
-          </div>
-          <div>
-            <div class="ed-col-label" style="color: var(--ui-navy);">LATEX MANUSCRIPTS</div>
-            <div class="ed-col-heading">LaTeX Source (<code>.tex</code> + <code>.pdf</code>)</div>
-            <div class="ed-col-body">
-              Drop your <code>.tex</code> file (optionally together with its compiled <code>.pdf</code>) to add <code>\DocumentMetadata{pdfstandard=ua-2}</code>, figure <code>alt={...}</code> tags, and accessible colors.
-            </div>
-          </div>
-        </div>
-
-        <div style="padding-top: 20px; border-top: 1px solid var(--ui-hairline); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13.5px;">
-          <span style="color: var(--ui-ink-muted);">Want to test how it works first? Load a built-in example file:</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13.5px;">
+          <span style="color: var(--ui-ink-muted);">Or test with a built-in example:</span>
           <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleDocx()">Try Sample Word Document (.docx) &rarr;</button>
-            <button type="button" class="ed-text-btn" onclick="loadBuiltInSamplePptx()">Try Sample Canva / Slide Deck (.pptx) &rarr;</button>
-            <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleTex()">Try Sample LaTeX File (.tex) &rarr;</button>
+            <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleDocx()">Sample Word (.docx) &rarr;</button>
+            <button type="button" class="ed-text-btn" onclick="loadBuiltInSamplePptx()">Sample Canva / Slides (.pptx) &rarr;</button>
+            <button type="button" class="ed-text-btn" onclick="loadBuiltInSampleTex()">Sample LaTeX (.tex) &rarr;</button>
           </div>
         </div>
       </div>
@@ -508,34 +466,31 @@
       <header class="ed-masthead">
         <div>
           <div style="margin-bottom: 6px; display: flex; gap: 14px; align-items: center;">
-            <button type="button" class="ed-text-btn" onclick="showStartScreen()">&larr; Start over / Drop another file</button>
+            <button type="button" class="ed-text-btn" onclick="showStartScreen()">&larr; Check another file</button>
             <span style="color: var(--ui-hairline);">|</span>
-            <span class="ed-eyebrow" style="margin-bottom: 0;" id="masthead-eyebrow">STEP 2 OF 3 &middot; REVIEW &amp; CHOOSE FIXES</span>
+            <span class="ed-eyebrow" style="margin-bottom: 0;" id="masthead-eyebrow">REVIEW &amp; APPLY FIXES</span>
           </div>
           <h2 class="ed-title" id="doc-title-heading">draft_brief.docx</h2>
         </div>
         <div class="ed-masthead-right">
           <span>Format: <strong style="color: var(--ui-navy);" id="surface-label">Word (.docx)</strong></span>
           <span style="color: var(--ui-ink-muted);">|</span>
-          <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">7 of 10 Checks Verified</span>
+          <span style="color: var(--ui-rust-label); font-weight: 700;" id="gate-status-label">6 of 10 Checks Ready</span>
         </div>
       </header>
 
       <div id="pdf-diagnostic-banner" style="display: none;"></div>
 
       <section class="ed-ledger-block" aria-label="Automatic formatting fixes">
-        <div class="ed-ledger-top" style="margin-bottom: 6px;">
-          <div>
-            <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; 4 automatic formatting fixes will be applied:</strong>
-            <span style="color: var(--ui-ink-muted);">Document title, language tag (<code>en-US</code>), table headers &amp; blank cells (<code>"NA"</code>), and left-aligned text.</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+          <div class="ed-mech-toggles">
+            <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Auto-fixes:</strong>
+            <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; state.changesApplied = false; renderWorkbench();"> Sync title</label>
+            <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; state.changesApplied = false; renderWorkbench();"> Table headers</label>
+            <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; state.changesApplied = false; renderWorkbench();"> Fill blank cells (<code>"NA"</code>)</label>
+            <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; state.changesApplied = false; renderWorkbench();"> Left-align text</label>
           </div>
-          <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">Customize settings &amp; screen-reader preview &darr;</button>
-        </div>
-        <div class="ed-mech-toggles">
-          <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; state.changesApplied = false; renderWorkbench();"> Match document title to main heading</label>
-          <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; state.changesApplied = false; renderWorkbench();"> Mark top row of tables as header row</label>
-          <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; state.changesApplied = false; renderWorkbench();"> Fill empty table cells with <code>"NA"</code></label>
-          <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; state.changesApplied = false; renderWorkbench();"> Left-align justified paragraphs</label>
+          <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">Settings &amp; preview &darr;</button>
         </div>
       </section>
 
@@ -543,51 +498,32 @@
         <div class="ed-batch-left">
           <label class="ed-batch-check">
             <input type="checkbox" id="batch-all-decorative" onchange="stageAllImagesCandidateDecorative(this.checked)">
-            <span>All images in this file are decorative icons or dividers (no alt text needed — uncheck to restore)</span>
+            <span>Mark all images decorative (skip alt text — uncheck to restore)</span>
           </label>
         </div>
         <div style="display: flex; gap: 12px; align-items: center;">
-          <button type="button" class="ed-btn-secondary" id="btn-prefill-all" onclick="prefillAllSuggestedDrafts()">Pre-Fill Suggestions for All Items</button>
+          <button type="button" class="ed-btn-secondary" id="btn-prefill-all" onclick="prefillAllSuggestedDrafts()">Pre-Fill All 4 Suggestions</button>
         </div>
       </section>
 
       <div id="human-rows-container"></div>
 
-      <!-- END OF STEP 2: COMMIT DECISIONS BAR -->
-      <section class="ed-finish-bar" aria-label="Finish Step 2: Apply your selected changes">
+      <!-- SINGLE IN-PLACE BOTTOM ACTION BAR (Transitions from Apply -> Download) -->
+      <section class="ed-finish-bar" id="bottom-action-bar" aria-label="Apply changes and download corrected document">
         <div>
-          <div class="ed-row-index" style="margin-bottom: 4px;">FINISH STEP 2 &middot; APPLY CHOICES</div>
-          <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Confirm you are done deciding what to change.</div>
+          <div class="ed-row-index" id="bottom-bar-step-label" style="margin-bottom: 4px;">FINISH &middot; APPLY CHANGES</div>
+          <div style="font-size: 12.5px; color: var(--ui-ink-muted);" id="bottom-bar-left-note">Your original file is untouched.</div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
           <div>
-            <div style="font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: var(--ui-navy);" id="apply-bar-heading">Done deciding which changes to implement?</div>
-            <div style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 2px;" id="apply-bar-sub">
-              Click <strong>Apply Selected Changes</strong> to build your updated document and unlock Step 3 (Download).
+            <div style="font-family: Georgia, serif; font-size: 18.5px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Done choosing your fixes above?</div>
+            <div style="font-size: 13.5px; color: var(--ui-ink-muted); margin-top: 3px;" id="finish-bar-sub">
+              Click <strong>Apply Selected Changes</strong> to prepare your corrected document.
             </div>
           </div>
-          <div>
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
             <button type="button" class="ed-btn-primary" id="btn-apply-changes" onclick="applySelectedChanges()">Apply Selected Changes &rarr;</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- STEP 3: SINGLE DOWNLOAD BAR (Revealed after clicking Apply Selected Changes) -->
-      <section class="ed-finish-bar" id="step3-download-section" style="display: none; border-top: 2px solid var(--ui-teal-verified); margin-top: 20px; padding-top: 24px;" aria-label="Step 3: Download your corrected document">
-        <div>
-          <div class="ed-row-index" style="margin-bottom: 4px; color: var(--ui-teal-verified);">STEP 3 OF 3 &middot; DOWNLOAD</div>
-          <div style="font-size: 12.5px; color: var(--ui-ink-muted);">Your original file is untouched.</div>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
-          <div>
-            <div style="font-family: Georgia, serif; font-size: 19px; font-weight: 700; color: var(--ui-teal-verified);" id="finish-bar-heading">&#10003; Changes applied — your corrected document is ready</div>
-            <div style="font-size: 13.5px; color: var(--ui-ink); margin-top: 4px;" id="applied-changes-summary"></div>
-            <div style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 2px;" id="finish-bar-sub">
-              Click <strong>Download Corrected Document</strong> to save your updated file.
-            </div>
-          </div>
-          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="ed-btn-primary" style="background: var(--ui-teal-verified); border-color: var(--ui-teal-verified);" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
+            <button type="button" class="ed-btn-primary" style="display: none; background: var(--ui-teal-verified); border-color: var(--ui-teal-verified);" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
           </div>
         </div>
       </section>
@@ -2903,15 +2839,13 @@
         const hasBadPrefix = REDUNDANT_PREFIX_RE.test(img.altText || "");
         const hasFilename = FILENAME_ALT_RE.test(img.altText || "");
         const structValid = img.decorative || isAltTextStructurallyClean(img.altText);
-        const isFullyConfirmed = structValid && img.reviewed;
-        const counterColor = isFullyConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        const counterColor = structValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
         let counterText = img.decorative
-          ? (img.reviewed ? "✓ Marked Decorative · Confirmed" : "Marked Decorative · Check Confirm below")
-          : `${len} / 141 characters`;
+          ? "✓ Decorative (skipped by screen readers)"
+          : `${len} / 141 chars`;
         if (!img.decorative && hasBadPrefix) counterText += ' · Remove "Image/Chart of" prefix';
         if (!img.decorative && hasFilename) counterText += ' · Replace filename with description';
-        if (!img.decorative && structValid && !img.reviewed) counterText += ' · Check Confirm below';
-        if (!img.decorative && isFullyConfirmed) counterText += ' · ✓ Confirmed';
+        if (!img.decorative && structValid) counterText += ' · ✓ Ready';
 
         const safeName = escapeHtml(img.name);
         const safeLoc = escapeHtml(img.location);
@@ -2920,11 +2854,12 @@
           ? `<img src="${escapeHtml(img.imgUrl)}" alt="Preview of ${safeName}">`
           : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${safeName}]</div>`;
 
-        const needsSuggestionBtn = !img.decorative && img.suggestedAlt && (img.suggestedAlt !== img.altText || !img.reviewed);
+        // Hide suggestion once a valid description is already entered
+        const needsSuggestionBtn = !img.decorative && img.suggestedAlt && !isAltTextStructurallyClean(img.altText);
         const suggestionHtml = needsSuggestionBtn
           ? `<div class="ed-suggest-line">
-               <span>Suggested description: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
-               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Use This Description (Item ${String(rowNum).padStart(2, "0")}) &rarr;</button>
+               <span>Suggested: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
+               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Use This Description &rarr;</button>
              </div>`
           : "";
 
@@ -2932,40 +2867,31 @@
         rowEl.className = "ed-row";
         rowEl.innerHTML = `
           <div>
-            <div class="ed-row-index">ITEM ${String(rowNum).padStart(2, "0")} &middot; ${safeName} (${safeLoc})</div>
+            <div class="ed-row-index">0${rowNum} &middot; ${safeName} (${safeLoc})</div>
             <div class="ed-thumb-box">${thumbVisual}</div>
             <div style="font-size: 12px; color: var(--ui-ink-muted);">${safeCap}</div>
           </div>
           <div>
             <div class="ed-row-header">
-              <h2 class="ed-row-heading">Describe this image for screen-reader users (or mark it decorative)</h2>
+              <h2 class="ed-row-heading">Add image description (&le;141 chars; skip <em>"Image of"</em>)</h2>
               <span class="ed-char-counter" id="char-count-${idx}" style="color: ${counterColor};">${escapeHtml(counterText)}</span>
             </div>
-            <p class="ed-rule-note">
-              Write a 1-sentence takeaway (&le;141 characters) without starting with <em>"Image of"</em> or <em>"Chart of"</em>:
-            </p>
             ${suggestionHtml}
             <input
               type="text"
               id="alt-input-${idx}"
               class="ed-line-input"
               aria-label="One-sentence takeaway for ${safeName}"
-              placeholder="Type a 1-sentence description (<=141 characters), or check 'Decorative' below..."
+              placeholder="Type a 1-sentence takeaway (<=141 characters)..."
               ${img.decorative ? "disabled" : ""}
               oninput="updateImageAlt(${idx}, this.value)"
             >
             <div class="ed-line-meta">
               <span id="sr-announce-${idx}"></span>
-              <div style="display: flex; gap: 18px; align-items: center;">
-                <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
-                  <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
-                  This image is purely decorative (skip description)
-                </label>
-                <label style="font-weight: 700; color: ${img.reviewed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)"}; cursor: pointer;">
-                  <input type="checkbox" ${img.reviewed ? "checked" : ""} onchange="toggleImageReviewed(${idx}, this.checked)">
-                  ${img.reviewed ? "Confirmed" : "Confirm"}
-                </label>
-              </div>
+              <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
+                <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
+                Mark decorative (skip description)
+              </label>
             </div>
           </div>
         `;
@@ -2975,7 +2901,7 @@
         const srEl = document.getElementById(`sr-announce-${idx}`);
         if (srEl) {
           srEl.textContent = img.decorative
-            ? '🔊 Screen reader: Silently skipped (decorative)'
+            ? '🔊 Screen reader: Silently skipped'
             : `🔊 Screen reader: "Graphic: ${img.altText || "(missing description)"}"`;
         }
         rowNum++;
@@ -2991,28 +2917,25 @@
           return `
             <button type="button" class="ed-dot-btn ${isActive ? "active" : ""}" onclick="selectContrastColor(${cIdx}, '${sw.hex}')">
               <span class="ed-dot" style="background: ${sw.hex};" aria-hidden="true"></span>
-              <span>${escapeHtml(sw.name)} ${escapeHtml(sw.hex)} (${r}:1)</span>
+              <span>${escapeHtml(sw.name)} (${r}:1)</span>
             </button>
           `;
         }).join("");
 
         const isResolved = cItem.selectedRatio >= cItem.requiredRatio;
         const passColor = isResolved ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const statusText = isResolved ? "✓ Accessible contrast selected" : "Click a darker color below";
+        const statusText = isResolved ? "✓ Ready" : "Select a darker color";
         rowEl.innerHTML = `
           <div>
-            <div class="ed-row-index">ITEM ${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(cItem.location)}</div>
+            <div class="ed-row-index">0${rowNum} &middot; ${escapeHtml(cItem.location)}</div>
             <div class="ed-metric-hero">${cItem.origRatio}:1 <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${passColor};">${cItem.selectedRatio}:1</span></div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Minimum required: ${cItem.requiredRatio}:1</div>
+            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Min ${cItem.requiredRatio}:1 required</div>
           </div>
           <div>
             <div class="ed-row-header">
-              <h2 class="ed-row-heading">Choose a darker, easier-to-read text color for "${escapeHtml(cItem.sampleText)}"</h2>
+              <h2 class="ed-row-heading">Choose a darker color for "${escapeHtml(cItem.sampleText)}"</h2>
               <span class="ed-char-counter" style="color: ${passColor};">${escapeHtml(statusText)}</span>
             </div>
-            <p class="ed-rule-note">
-              The current color (<code>${escapeHtml(cItem.origHex)}</code>) is too light against <code>${escapeHtml(cItem.bgHex)}</code>. Click an approved accessible color:
-            </p>
             <div class="ed-dot-options">${dotsHtml}</div>
           </div>
         `;
@@ -3025,9 +2948,9 @@
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
         const styleChoices = [
-          { label: "Make Heading 2 (Recommended)", val: "Heading2", color: "#1B2A4A" },
-          { label: "Make Heading 3", val: "Heading3", color: "#3E5872" },
-          { label: "Keep as Normal Body Text", val: "Normal", color: "#4A4A5A" }
+          { label: "Heading 2 (Recommended)", val: "Heading2", color: "#1B2A4A" },
+          { label: "Heading 3", val: "Heading3", color: "#3E5872" },
+          { label: "Keep as Normal Text", val: "Normal", color: "#4A4A5A" }
         ];
         const choicesHtml = styleChoices.map(ch => {
           const isActive = hItem.selectedStyle === ch.val;
@@ -3039,23 +2962,22 @@
           `;
         }).join("");
 
-        const hdrStatusColor = hItem.reviewed && hItem.selectedStyle !== "Normal" ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const hdrStatusText = hItem.reviewed && hItem.selectedStyle !== "Normal"
-          ? `✓ Confirmed as ${hItem.selectedStyle.replace("Heading", "Heading ")}`
-          : "Click a heading level below to confirm";
+        const isPromoted = hItem.selectedStyle !== "Normal";
+        const hdrStatusColor = isPromoted ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        const hdrStatusText = isPromoted
+          ? `✓ ${hItem.selectedStyle.replace("Heading", "Heading ")}`
+          : "Select heading level";
 
         rowEl.innerHTML = `
           <div>
-            <div class="ed-row-index">ITEM ${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(hItem.location)}</div>
-            <div class="ed-metric-hero" style="font-size: 22px;">Bold Text <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${hdrStatusColor};">${escapeHtml(hItem.selectedStyle.replace("Heading", "H"))}</span></div>
-            <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px;">Section heading structure</div>
+            <div class="ed-row-index">0${rowNum} &middot; ${escapeHtml(hItem.location)}</div>
+            <div class="ed-metric-hero" style="font-size: 22px;">Bold <span style="color: var(--ui-ink-muted); font-weight: 400;">&rarr;</span> <span style="color: ${hdrStatusColor};">${escapeHtml(hItem.selectedStyle.replace("Heading", "H"))}</span></div>
           </div>
           <div>
             <div class="ed-row-header">
-              <h2 class="ed-row-heading">Should "${escapeHtml(hItem.textPreview)}" be a real section heading?</h2>
+              <h2 class="ed-row-heading">Tag "${escapeHtml(hItem.textPreview)}" as a section heading?</h2>
               <span class="ed-char-counter" style="color: ${hdrStatusColor};">${escapeHtml(hdrStatusText)}</span>
             </div>
-            <p class="ed-rule-note">This short bold line looks like a section header. Converting it to a real Heading lets screen-reader users jump directly to this section:</p>
             <div class="ed-dot-options">${choicesHtml}</div>
           </div>
         `;
@@ -3066,39 +2988,28 @@
       // 4. Weak Hyperlink Rows
       state.weakLinks.forEach((lk, lIdx) => {
         const isStructValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
-        const isConfirmed = isStructValid && lk.reviewed;
-        const statusColor = isConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const statusLabel = isConfirmed
-          ? "✓ Confirmed descriptive link"
-          : (isStructValid ? "Draft ready · Click Confirm below" : 'Replace vague "click here" or raw URL');
-        const showSuggest = lk.suggestedText && (lk.suggestedText !== lk.newText || !lk.reviewed);
+        const statusColor = isStructValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        const statusLabel = isStructValid ? "✓ Ready" : 'Replace "click here"';
+        const showSuggest = lk.suggestedText && !isStructValid;
 
         const rowEl = document.createElement("div");
         rowEl.className = "ed-row";
         rowEl.innerHTML = `
           <div>
-            <div class="ed-row-index">ITEM ${String(rowNum).padStart(2, "0")} &middot; ${escapeHtml(lk.location)}</div>
+            <div class="ed-row-index">0${rowNum} &middot; ${escapeHtml(lk.location)}</div>
             <div style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--ui-navy); word-break: break-all;">"${escapeHtml(lk.oldText)}"</div>
             <div style="font-size: 12px; color: var(--ui-ink-muted); margin-top: 4px; word-break: break-all;">${escapeHtml(lk.targetUrl || "Hyperlink")}</div>
           </div>
           <div>
             <div class="ed-row-header">
-              <h2 class="ed-row-heading">Replace vague "${escapeHtml(lk.oldText)}" link with the destination name</h2>
+              <h2 class="ed-row-heading">Replace vague "${escapeHtml(lk.oldText)}" link with destination name</h2>
               <span class="ed-char-counter" id="link-status-${lIdx}" style="color: ${statusColor};">${escapeHtml(statusLabel)}</span>
             </div>
-            <p class="ed-rule-note">Screen-reader users often scan a list of links out of context. Replace "click here" with the name of the page or dataset:</p>
             ${showSuggest ? `<div class="ed-suggest-line">
-              <span>Suggested link text: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
-              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Use This Link Name (Item ${String(rowNum).padStart(2, "0")}) &rarr;</button>
+              <span>Suggested: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
+              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Use This Link Name &rarr;</button>
             </div>` : ""}
             <input type="text" id="link-input-${lIdx}" class="ed-line-input" aria-label="Descriptive text for ${escapeHtml(lk.location)}" oninput="updateWeakLink(${lIdx}, this.value)">
-            <div class="ed-line-meta">
-              <span>Points to: <code>${escapeHtml(lk.targetUrl || "(internal link)")}</code></span>
-              <label style="font-weight: 700; color: ${isConfirmed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)"}; cursor: pointer;">
-                <input type="checkbox" ${lk.reviewed ? "checked" : ""} onchange="toggleLinkReviewed(${lIdx}, this.checked)">
-                ${lk.reviewed ? "Confirmed" : "Confirm"}
-              </label>
-            </div>
           </div>
         `;
         container.appendChild(rowEl);
@@ -3110,7 +3021,7 @@
       if (rowNum === 1) {
         container.innerHTML = `
           <div style="padding: 18px 0 32px 0; border-bottom: 1px solid var(--ui-hairline); color: var(--ui-teal-verified); font-weight: 600;">
-            &#10003; No manual items need review in this file — ready to download below.
+            &#10003; No manual items need review in this file — click Apply Selected Changes below.
           </div>
         `;
       }
@@ -3122,26 +3033,26 @@
       const img = state.images[idx];
       img.altText = val;
       if (val && val.trim()) img.preservedAlt = val;
-      // Typing a valid non-redundant description directly counts as author authoring
       img.reviewed = isAltTextStructurallyClean(val);
+      state.changesApplied = false;
       const inp = document.getElementById(`alt-input-${idx}`);
       if (inp && inp.value !== val) inp.value = val;
       const len = val.length;
       const hasBadPrefix = REDUNDANT_PREFIX_RE.test(val);
       const hasFilename = FILENAME_ALT_RE.test(val);
-      const isValid = isAltTextStructurallyClean(val) && img.reviewed;
+      const isValid = isAltTextStructurallyClean(val);
       const countEl = document.getElementById(`char-count-${idx}`);
       if (countEl) {
         countEl.style.color = isValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        let txt = `${len} / 141 characters`;
+        let txt = `${len} / 141 chars`;
         if (hasBadPrefix) txt += ' · Remove "Image/Chart of" prefix';
         if (hasFilename) txt += ' · Replace filename with description';
-        if (isValid) txt += ' · Confirmed';
+        if (isValid) txt += ' · ✓ Ready';
         countEl.textContent = txt;
       }
       const srEl = document.getElementById(`sr-announce-${idx}`);
       if (srEl) {
-        srEl.textContent = `🔊 Announces: "Graphic: ${val || "(missing description)"}"`;
+        srEl.textContent = `🔊 Screen reader: "Graphic: ${val || "(missing description)"}"`;
       }
       updateGateBadgeAndTranscript();
     }
@@ -3152,13 +3063,13 @@
         if (img.altText && img.altText.trim()) img.preservedAlt = img.altText;
         img.decorative = true;
         img.altText = "";
-        // Individual per-row decorative toggle is an explicit item-level author decision
         img.reviewed = true;
       } else {
         img.decorative = false;
         img.altText = img.preservedAlt || img.suggestedAlt || "";
         img.reviewed = isAltTextStructurallyClean(img.altText);
       }
+      state.changesApplied = false;
       syncBatchDecorativeCheckbox();
       renderWorkbench();
     }
@@ -3178,6 +3089,7 @@
       if (!lk || !lk.suggestedText) return;
       lk.newText = lk.suggestedText;
       lk.reviewed = true;
+      state.changesApplied = false;
       renderWorkbench();
     }
 
@@ -3186,10 +3098,11 @@
       lk.newText = val;
       const isStructValid = val && val.trim().length > 0 && !WEAK_LINK_RE.test(val.trim()) && !/^https?:\/\//i.test(val.trim());
       lk.reviewed = Boolean(isStructValid);
+      state.changesApplied = false;
       const stEl = document.getElementById(`link-status-${lIdx}`);
       if (stEl) {
         stEl.style.color = lk.reviewed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        stEl.textContent = lk.reviewed ? "Confirmed descriptive link" : 'Replace vague "click here" or raw URL';
+        stEl.textContent = lk.reviewed ? "✓ Ready" : 'Replace "click here"';
       }
       updateGateBadgeAndTranscript();
     }
@@ -3204,17 +3117,18 @@
     function selectContrastColor(cIdx, hex) {
       state.contrastItems[cIdx].selectedHex = hex;
       state.contrastItems[cIdx].selectedRatio = contrastRatio(hex, state.contrastItems[cIdx].bgHex);
+      state.changesApplied = false;
       renderWorkbench();
     }
 
     function selectHeadingStyle(hIdx, styleVal, markReviewed = true) {
       state.headingItems[hIdx].selectedStyle = styleVal;
       if (markReviewed) state.headingItems[hIdx].reviewed = (styleVal === "Heading2" || styleVal === "Heading3");
+      state.changesApplied = false;
       renderWorkbench();
     }
 
     function applySelectedChanges() {
-      // Confirm all items where the author has chosen or accepted a valid value
       state.images.forEach(img => {
         if (img.decorative || isAltTextStructurallyClean(img.altText)) {
           img.reviewed = true;
@@ -3233,10 +3147,6 @@
       });
       state.changesApplied = true;
       renderWorkbench();
-      const step3El = document.getElementById("step3-download-section");
-      if (step3El && typeof step3El.scrollIntoView === "function") {
-        step3El.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
     }
 
     function updateGateBadgeAndTranscript() {
@@ -3244,56 +3154,63 @@
       const gateEl = document.getElementById("gate-status-label");
       const finishHead = document.getElementById("finish-bar-heading");
       const finishSub = document.getElementById("finish-bar-sub");
-      const step3Section = document.getElementById("step3-download-section");
+      const stepLabel = document.getElementById("bottom-bar-step-label");
+      const bottomBar = document.getElementById("bottom-action-bar");
       const applyBtn = document.getElementById("btn-apply-changes");
-      const applyHead = document.getElementById("apply-bar-heading");
-      const summaryEl = document.getElementById("applied-changes-summary");
+      const dlBtn = document.getElementById("btn-download-bottom");
       const unresolved = evalRes.totalChecks - evalRes.passedCount;
 
-      if (step3Section) {
-        step3Section.style.display = state.changesApplied ? "grid" : "none";
-      }
-      if (applyBtn) {
-        applyBtn.innerHTML = state.changesApplied
-          ? "&#10003; Changes Applied (Click to Re-Apply)"
-          : "Apply Selected Changes &rarr;";
-      }
-      if (applyHead) {
-        applyHead.textContent = state.changesApplied
-          ? "Your selected changes have been applied below"
-          : "Done deciding which changes to implement?";
-      }
-
       const autoCount = [state.mech.syncTitle, state.mech.tableHeaders, state.mech.fillBlankCells, state.mech.leftAlign].filter(Boolean).length;
-      const imgFixedCount = state.images.filter(i => i.reviewed && (i.decorative || isAltTextStructurallyClean(i.altText))).length;
+      const imgFixedCount = state.images.filter(i => i.decorative || isAltTextStructurallyClean(i.altText)).length;
       const colFixedCount = state.contrastItems.filter(c => c.selectedRatio >= c.requiredRatio).length;
-      const hdrFixedCount = state.headingItems.filter(h => h.reviewed && h.selectedStyle !== "Normal").length;
-      const lnkFixedCount = state.weakLinks.filter(l => l.reviewed).length;
-      if (summaryEl) {
-        summaryEl.textContent = `Summary of applied updates: ${autoCount} automatic formatting rule(s), ${imgFixedCount} image update(s), ${colFixedCount} color contrast fix(es), ${hdrFixedCount} heading promotion(s), and ${lnkFixedCount} link label(s).`;
-      }
+      const hdrFixedCount = state.headingItems.filter(h => h.selectedStyle !== "Normal").length;
+      const lnkFixedCount = state.weakLinks.filter(l => {
+        const v = (l.newText || "").trim();
+        return v.length > 0 && !WEAK_LINK_RE.test(v) && !/^https?:\/\//i.test(v);
+      }).length;
+      const summaryLine = `${autoCount} auto-fixes, ${imgFixedCount} image update(s), ${colFixedCount} color fix(es), ${hdrFixedCount} heading(s), ${lnkFixedCount} link name(s).`;
 
-      if (evalRes.allPassed) {
-        gateEl.style.color = "var(--ui-teal-verified)";
-        gateEl.textContent = state.changesApplied
-          ? `✓ All ${evalRes.totalChecks} Checks Verified — Ready to Download Below`
-          : `✓ All ${evalRes.totalChecks} Checks Ready — Click Apply Selected Changes Below`;
-        if (finishHead) {
-          finishHead.style.color = "var(--ui-teal-verified)";
-          finishHead.textContent = `✓ Changes applied — all ${evalRes.totalChecks} accessibility checks verified`;
+      if (state.changesApplied) {
+        if (applyBtn) applyBtn.style.display = "none";
+        if (dlBtn) dlBtn.style.display = "inline-block";
+        if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-teal-verified)";
+        if (stepLabel) {
+          stepLabel.style.color = "var(--ui-teal-verified)";
+          stepLabel.textContent = "READY TO DOWNLOAD";
         }
-        if (finishSub) {
-          finishSub.textContent = "Click Download Corrected Document to save your updated file.";
+        if (evalRes.allPassed) {
+          gateEl.style.color = "var(--ui-teal-verified)";
+          gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Verified`;
+          if (finishHead) {
+            finishHead.style.color = "var(--ui-teal-verified)";
+            finishHead.textContent = `✓ Changes applied — all ${evalRes.totalChecks} checks verified`;
+          }
+          if (finishSub) finishSub.textContent = `Applied: ${summaryLine}`;
+        } else {
+          gateEl.style.color = "var(--ui-rust-label)";
+          gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified (${unresolved} Unresolved)`;
+          if (finishHead) {
+            finishHead.style.color = "var(--ui-rust-label)";
+            finishHead.textContent = `Changes applied (${evalRes.passedCount} of ${evalRes.totalChecks} verified — ${unresolved} item${unresolved === 1 ? "" : "s"} above still unresolved)`;
+          }
+          if (finishSub) finishSub.textContent = `Applied: ${summaryLine}`;
         }
       } else {
-        gateEl.style.color = "var(--ui-rust-label)";
-        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Ready (${unresolved} Left Below)`;
+        if (applyBtn) applyBtn.style.display = "inline-block";
+        if (dlBtn) dlBtn.style.display = "none";
+        if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-navy)";
+        if (stepLabel) {
+          stepLabel.style.color = "var(--ui-rust-label)";
+          stepLabel.textContent = "FINISH · APPLY CHANGES";
+        }
+        gateEl.style.color = evalRes.allPassed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
+        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified`;
         if (finishHead) {
-          finishHead.style.color = "var(--ui-rust-label)";
-          finishHead.textContent = `Changes applied (${evalRes.passedCount} of ${evalRes.totalChecks} checks verified — ${unresolved} item${unresolved === 1 ? "" : "s"} above still unresolved)`;
+          finishHead.style.color = "var(--ui-navy)";
+          finishHead.textContent = "Done choosing your fixes above?";
         }
         if (finishSub) {
-          finishSub.textContent = "You can download this draft now, or finish the remaining items above and click Apply Selected Changes again.";
+          finishSub.textContent = "Click Apply Selected Changes to lock in your choices and unlock Download.";
         }
       }
 
