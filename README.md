@@ -1,9 +1,12 @@
 # ADA Document & Tagged PDF Compliance Platform (`ada-platform`)
 
-Deterministic, zero-AI WCAG 2.1 AA and Tagged PDF remediation platform for Word (`.docx`), PDF (`.pdf`), and Drupal / CMS HTML (`.html`) deliverables.
+Deterministic, zero-AI WCAG 2.1 AA and Tagged PDF remediation platform for Word (`.docx`), PowerPoint & Canva decks (`.pptx`), LaTeX (`.tex`), PDF (`.pdf`), and CMS HTML (`.html`) deliverables.
 
+- **Live Zero-Install Browser Tool:** [https://dphdame.github.io/ada-platform/](https://dphdame.github.io/ada-platform/) (runs 100% locally in Chrome/Edge—files never leave your computer)
+- **Step-by-Step User Guide (with Screenshots):** [Read `docs/USER_GUIDE.md`](./docs/USER_GUIDE.md) or [Download `ADA_Workbench_User_Guide.docx`](./docs/ADA_Workbench_User_Guide.docx)
 - **Case Study Article:** [What Should Be AI, What Should Be Code, and What Needs a Human?](https://tooearlytosay.com/research/methodology/what-should-be-ai-code-or-human-ada-case-study/)
 - **Optional AI-Augmented Skill (`SKILL.md`):** [Download `ada-compliance-skill.md`](https://tooearlytosay.com/tools/templates/raw/ada-compliance-skill.md) (for drafting `<= 141`-char alt text and rewriting vague links in Claude Code, Cursor, or Antigravity before running this deterministic fixer).
+- **Contact & Maintainer:** [hello@tooearlytosay.com](mailto:hello@tooearlytosay.com) · GitHub [@dphdame](https://github.com/dphdame)
 
 ## Quick Start (macOS, Linux, or Windows CLI + Web UI)
 
