@@ -481,60 +481,52 @@
 
       <div id="pdf-diagnostic-banner" style="display: none;"></div>
 
-      <section class="ed-ledger-block" aria-label="Automatic formatting fixes">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-          <div class="ed-mech-toggles">
-            <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Auto-fixes:</strong>
-            <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; state.changesApplied = false; renderWorkbench();"> Sync title</label>
-            <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; state.changesApplied = false; renderWorkbench();"> Table headers</label>
-            <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; state.changesApplied = false; renderWorkbench();"> Fill blank cells (<code>"NA"</code>)</label>
-            <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; state.changesApplied = false; renderWorkbench();"> Left-align text</label>
-          </div>
-          <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">Settings &amp; preview &darr;</button>
-        </div>
-      </section>
-
-      <section class="ed-batch-bar" aria-label="Quick actions for images and suggested fixes">
+      <section class="ed-batch-bar" aria-label="Image shortcut and settings">
         <div class="ed-batch-left">
           <label class="ed-batch-check">
             <input type="checkbox" id="batch-all-decorative" onchange="stageAllImagesCandidateDecorative(this.checked)">
-            <span>Mark all images decorative (skip alt text — uncheck to restore)</span>
+            <span>Mark all images as decorative (skip alt text — uncheck to restore)</span>
           </label>
         </div>
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <button type="button" class="ed-btn-secondary" id="btn-prefill-all" onclick="prefillAllSuggestedDrafts()">Pre-Fill All 4 Suggestions</button>
-        </div>
+        <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()" id="drawer-toggle-btn">Settings &amp; preview &darr;</button>
       </section>
 
       <div id="human-rows-container"></div>
 
-      <!-- SINGLE IN-PLACE BOTTOM ACTION BAR (Transitions from Apply -> Download) -->
-      <section class="ed-finish-bar" id="bottom-action-bar" aria-label="Apply changes and download corrected document">
+      <!-- SINGLE BOTTOM ACTION BAR: Accept All Suggestions + Apply & Download -->
+      <section class="ed-finish-bar" id="bottom-action-bar" aria-label="Accept suggestions and download corrected document">
         <div>
-          <div class="ed-row-index" id="bottom-bar-step-label" style="margin-bottom: 4px;">FINISH &middot; APPLY CHANGES</div>
+          <div class="ed-row-index" id="bottom-bar-step-label" style="margin-bottom: 4px;">FINISH &amp; DOWNLOAD</div>
           <div style="font-size: 12.5px; color: var(--ui-ink-muted);" id="bottom-bar-left-note">Your original file is untouched.</div>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
           <div>
-            <div style="font-family: Georgia, serif; font-size: 18.5px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Done choosing your fixes above?</div>
+            <div style="font-family: Georgia, serif; font-size: 18.5px; font-weight: 700; color: var(--ui-navy);" id="finish-bar-heading">Done reviewing the items above?</div>
             <div style="font-size: 13.5px; color: var(--ui-ink-muted); margin-top: 3px;" id="finish-bar-sub">
-              Click <strong>Apply Selected Changes</strong> to prepare your corrected document.
+              4 automatic fixes included (title, language, table headers, left-align).
             </div>
           </div>
           <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-            <button type="button" class="ed-btn-primary" id="btn-apply-changes" onclick="applySelectedChanges()">Apply Selected Changes &rarr;</button>
-            <button type="button" class="ed-btn-primary" style="display: none; background: var(--ui-teal-verified); border-color: var(--ui-teal-verified);" id="btn-download-bottom" onclick="exportRemediatedFile(false)">Download Corrected Document &rarr;</button>
+            <button type="button" class="ed-btn-secondary" id="btn-prefill-all" onclick="acceptAllSuggestedFixes()">Accept All Suggested Fixes</button>
+            <button type="button" class="ed-btn-primary" style="background: var(--ui-teal-verified); border-color: var(--ui-teal-verified);" id="btn-download-bottom" onclick="applyAndDownloadCorrectedDocument()">Apply &amp; Download Corrected Document &rarr;</button>
           </div>
         </div>
       </section>
 
       <section class="ed-drawer" id="audit-drawer" aria-label="Screen-reader transcript and metadata overrides">
         <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px;">
-          <h2 style="font-family: Georgia, serif; font-size: 19px; color: var(--ui-navy);">10-Check Breakdown, Document Metadata &amp; Screen-Reader Preview</h2>
+          <h2 style="font-family: Georgia, serif; font-size: 19px; color: var(--ui-navy);">Automatic Rules, Metadata &amp; Screen-Reader Preview</h2>
           <div style="display: flex; gap: 16px; align-items: center;">
             <button type="button" class="ed-text-btn" onclick="downloadAuditReceipt()">Download Technical Audit Log (.json)</button>
             <button type="button" class="ed-text-btn" onclick="toggleAuditDrawer()">Close settings &uarr;</button>
           </div>
+        </div>
+        <div class="ed-mech-toggles" style="margin: 14px 0; padding-bottom: 14px; border-bottom: 1px solid var(--ui-hairline);">
+          <strong style="color: var(--ui-teal-verified);" id="auto-ledger-summary">&#10003; Automatic formatting fixes:</strong>
+          <label><input type="checkbox" id="mech-sync-title" checked onchange="state.mech.syncTitle = this.checked; renderWorkbench();"> Sync title</label>
+          <label><input type="checkbox" id="mech-table-th" checked onchange="state.mech.tableHeaders = this.checked; renderWorkbench();"> Table headers</label>
+          <label><input type="checkbox" id="mech-blank-na" checked onchange="state.mech.fillBlankCells = this.checked; renderWorkbench();"> Fill blank cells (<code>"NA"</code>)</label>
+          <label><input type="checkbox" id="mech-left-align" checked onchange="state.mech.leftAlign = this.checked; renderWorkbench();"> Left-align text</label>
         </div>
         <p style="font-size: 13px; color: var(--ui-ink-muted); margin-top: 6px;">
           <strong>How verification works:</strong> The 10 checks below test the actual exported file. Items that involve document meaning (image descriptions, decorative flags, heading levels, and link titles) require your confirmation on each row above.
@@ -2762,6 +2754,11 @@
       renderWorkbench();
     }
 
+    function acceptAllSuggestedFixes() {
+      prefillAllSuggestedDrafts();
+      applySelectedChanges();
+    }
+
     // =========================================================================
     // 7. Render Concept 2 Hairline Workbench (XSS-Safe via escapeHtml + DOM Props)
     // =========================================================================
@@ -2845,24 +2842,43 @@
           : `${len} / 141 chars`;
         if (!img.decorative && hasBadPrefix) counterText += ' · Remove "Image/Chart of" prefix';
         if (!img.decorative && hasFilename) counterText += ' · Replace filename with description';
-        if (!img.decorative && structValid) counterText += ' · ✓ Ready';
+        if (!img.decorative && structValid) counterText += ' · ✓ Accepted';
 
         const safeName = escapeHtml(img.name);
         const safeLoc = escapeHtml(img.location);
         const safeCap = escapeHtml(img.caption);
+
+        // Collapse image row when marked decorative so user doesn't have to scroll through inputs
+        if (img.decorative) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "ed-row";
+          rowEl.style.paddingBottom = "18px";
+          rowEl.style.marginBottom = "18px";
+          rowEl.innerHTML = `
+            <div>
+              <div class="ed-row-index" style="margin-bottom: 0; color: var(--ui-teal-verified);">0${rowNum} &middot; ${safeName} (${safeLoc})</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+              <span style="font-size: 13.5px; color: var(--ui-teal-verified); font-weight: 600;">&#10003; Marked decorative (skipped by screen readers)</span>
+              <button type="button" class="ed-text-btn" onclick="toggleImageDecorative(${idx}, false)">Restore description</button>
+            </div>
+          `;
+          container.appendChild(rowEl);
+          rowNum++;
+          return;
+        }
+
         const thumbVisual = img.imgUrl
           ? `<img src="${escapeHtml(img.imgUrl)}" alt="Preview of ${safeName}">`
           : `<div style="height:68px;display:flex;align-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--ui-navy);">[${safeName}]</div>`;
 
-        // Always display the suggested fix when one exists so the user never loses the Accept Suggestion button
-        const hasImgSuggestion = !img.decorative && Boolean(img.suggestedAlt);
+        // Show Accept Suggestion link only until accepted (single checkmark lives in header)
+        const hasImgSuggestion = Boolean(img.suggestedAlt);
         const isImgSuggestionAccepted = hasImgSuggestion && (img.altText || "").trim() === img.suggestedAlt.trim();
-        const suggestionHtml = hasImgSuggestion
+        const suggestionHtml = hasImgSuggestion && !isImgSuggestionAccepted
           ? `<div class="ed-suggest-line">
                <span>Suggested fix: <strong>"${escapeHtml(img.suggestedAlt)}"</strong></span>
-               ${isImgSuggestionAccepted
-                 ? `<span style="font-weight:700;color:var(--ui-teal-verified);">&#10003; Suggestion Applied</span>`
-                 : `<button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Accept Suggestion &rarr;</button>`}
+               <button type="button" class="ed-text-btn" onclick="applySuggestedAlt(${idx}, true)">Accept Suggestion &rarr;</button>
              </div>`
           : "";
 
@@ -2886,13 +2902,12 @@
               class="ed-line-input"
               aria-label="One-sentence takeaway for ${safeName}"
               placeholder="Type a 1-sentence takeaway (<=141 characters)..."
-              ${img.decorative ? "disabled" : ""}
               oninput="updateImageAlt(${idx}, this.value)"
             >
             <div class="ed-line-meta">
               <span id="sr-announce-${idx}"></span>
               <label style="font-weight: 600; color: var(--ui-navy); cursor: pointer;">
-                <input type="checkbox" ${img.decorative ? "checked" : ""} onchange="toggleImageDecorative(${idx}, this.checked)">
+                <input type="checkbox" onchange="toggleImageDecorative(${idx}, this.checked)">
                 Mark decorative (skip description)
               </label>
             </div>
@@ -2903,9 +2918,7 @@
         if (inpEl) inpEl.value = img.altText || "";
         const srEl = document.getElementById(`sr-announce-${idx}`);
         if (srEl) {
-          srEl.textContent = img.decorative
-            ? '🔊 Screen reader: Silently skipped'
-            : `🔊 Screen reader: "Graphic: ${img.altText || "(missing description)"}"`;
+          srEl.textContent = `🔊 Screen reader: "Graphic: ${img.altText || "(missing description)"}"`;
         }
         rowNum++;
       });
@@ -2928,7 +2941,7 @@
 
         const isResolved = cItem.selectedRatio >= cItem.requiredRatio;
         const passColor = isResolved ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const statusText = isResolved ? "✓ Ready" : "Select a darker color";
+        const statusText = isResolved ? "✓ Accepted" : "Select a darker color";
         rowEl.innerHTML = `
           <div>
             <div class="ed-row-index">0${rowNum} &middot; ${escapeHtml(cItem.location)}</div>
@@ -2993,7 +3006,7 @@
       state.weakLinks.forEach((lk, lIdx) => {
         const isStructValid = lk.newText && lk.newText.trim().length > 0 && !WEAK_LINK_RE.test(lk.newText.trim()) && !/^https?:\/\//i.test(lk.newText.trim());
         const statusColor = isStructValid ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        const statusLabel = isStructValid ? "✓ Ready" : 'Replace "click here"';
+        const statusLabel = isStructValid ? "✓ Accepted" : 'Replace "click here"';
         const hasLinkSuggestion = Boolean(lk.suggestedText);
         const isLinkSuggestionAccepted = hasLinkSuggestion && (lk.newText || "").trim() === lk.suggestedText.trim();
 
@@ -3010,11 +3023,9 @@
               <h2 class="ed-row-heading">Replace vague "${escapeHtml(lk.oldText)}" link with destination name</h2>
               <span class="ed-char-counter" id="link-status-${lIdx}" style="color: ${statusColor};">${escapeHtml(statusLabel)}</span>
             </div>
-            ${hasLinkSuggestion ? `<div class="ed-suggest-line">
+            ${hasLinkSuggestion && !isLinkSuggestionAccepted ? `<div class="ed-suggest-line">
               <span>Suggested fix: <strong>"${escapeHtml(lk.suggestedText)}"</strong></span>
-              ${isLinkSuggestionAccepted
-                ? `<span style="font-weight:700;color:var(--ui-teal-verified);">&#10003; Suggestion Applied</span>`
-                : `<button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Accept Suggestion &rarr;</button>`}
+              <button type="button" class="ed-text-btn" onclick="applyAndConfirmSuggestedLink(${lIdx})">Accept Suggestion &rarr;</button>
             </div>` : ""}
             <input type="text" id="link-input-${lIdx}" class="ed-line-input" aria-label="Descriptive text for ${escapeHtml(lk.location)}" oninput="updateWeakLink(${lIdx}, this.value)">
           </div>
@@ -3156,6 +3167,11 @@
       renderWorkbench();
     }
 
+    async function applyAndDownloadCorrectedDocument() {
+      applySelectedChanges();
+      await exportRemediatedFile(false);
+    }
+
     function updateGateBadgeAndTranscript() {
       const evalRes = evaluateActiveChecks();
       const gateEl = document.getElementById("gate-status-label");
@@ -3163,7 +3179,7 @@
       const finishSub = document.getElementById("finish-bar-sub");
       const stepLabel = document.getElementById("bottom-bar-step-label");
       const bottomBar = document.getElementById("bottom-action-bar");
-      const applyBtn = document.getElementById("btn-apply-changes");
+      const prefillBtn = document.getElementById("btn-prefill-all");
       const dlBtn = document.getElementById("btn-download-bottom");
       const unresolved = evalRes.totalChecks - evalRes.passedCount;
 
@@ -3175,57 +3191,42 @@
         const v = (l.newText || "").trim();
         return v.length > 0 && !WEAK_LINK_RE.test(v) && !/^https?:\/\//i.test(v);
       }).length;
-      const summaryLine = `${autoCount} auto-fixes, ${imgFixedCount} image update(s), ${colFixedCount} color fix(es), ${hdrFixedCount} heading(s), ${lnkFixedCount} link name(s).`;
+      const summaryLine = `${autoCount} auto-fixes + ${imgFixedCount} image(s), ${colFixedCount} color(s), ${hdrFixedCount} heading(s), ${lnkFixedCount} link(s).`;
 
-      if (state.changesApplied) {
-        if (applyBtn) {
-          applyBtn.style.display = "inline-block";
-          applyBtn.className = "ed-btn-secondary";
-          applyBtn.innerHTML = "&#10003; Changes Applied";
-        }
-        if (dlBtn) dlBtn.style.display = "inline-block";
+      if (prefillBtn) {
+        prefillBtn.style.display = evalRes.allPassed ? "none" : "inline-block";
+      }
+      if (dlBtn) {
+        dlBtn.style.display = "inline-block";
+      }
+
+      if (evalRes.allPassed) {
+        gateEl.style.color = "var(--ui-teal-verified)";
+        gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Ready`;
         if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-teal-verified)";
         if (stepLabel) {
           stepLabel.style.color = "var(--ui-teal-verified)";
           stepLabel.textContent = "READY TO DOWNLOAD";
         }
-        if (evalRes.allPassed) {
-          gateEl.style.color = "var(--ui-teal-verified)";
-          gateEl.textContent = `✓ All ${evalRes.totalChecks} Checks Verified`;
-          if (finishHead) {
-            finishHead.style.color = "var(--ui-teal-verified)";
-            finishHead.textContent = `✓ Changes applied — all ${evalRes.totalChecks} checks verified`;
-          }
-          if (finishSub) finishSub.textContent = `Applied: ${summaryLine}`;
-        } else {
-          gateEl.style.color = "var(--ui-rust-label)";
-          gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified (${unresolved} Unresolved)`;
-          if (finishHead) {
-            finishHead.style.color = "var(--ui-rust-label)";
-            finishHead.textContent = `Changes applied (${evalRes.passedCount} of ${evalRes.totalChecks} verified — ${unresolved} item${unresolved === 1 ? "" : "s"} above still unresolved)`;
-          }
-          if (finishSub) finishSub.textContent = `Applied: ${summaryLine}`;
+        if (finishHead) {
+          finishHead.style.color = "var(--ui-teal-verified)";
+          finishHead.textContent = `All ${evalRes.totalChecks} accessibility checks ready`;
         }
+        if (finishSub) finishSub.textContent = `Included: ${summaryLine}`;
       } else {
-        if (applyBtn) {
-          applyBtn.style.display = "inline-block";
-          applyBtn.className = "ed-btn-primary";
-          applyBtn.innerHTML = "Apply Selected Changes &rarr;";
-        }
-        if (dlBtn) dlBtn.style.display = "none";
+        gateEl.style.color = "var(--ui-rust-label)";
+        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Ready`;
         if (bottomBar) bottomBar.style.borderTopColor = "var(--ui-navy)";
         if (stepLabel) {
           stepLabel.style.color = "var(--ui-rust-label)";
-          stepLabel.textContent = "FINISH · APPLY CHANGES";
+          stepLabel.textContent = "FINISH & DOWNLOAD";
         }
-        gateEl.style.color = evalRes.allPassed ? "var(--ui-teal-verified)" : "var(--ui-rust-label)";
-        gateEl.textContent = `${evalRes.passedCount} of ${evalRes.totalChecks} Checks Verified`;
         if (finishHead) {
           finishHead.style.color = "var(--ui-navy)";
-          finishHead.textContent = "Done choosing your fixes above?";
+          finishHead.textContent = `${unresolved} item${unresolved === 1 ? "" : "s"} above still need a decision`;
         }
         if (finishSub) {
-          finishSub.textContent = "Click Apply Selected Changes to lock in your choices and unlock Download.";
+          finishSub.textContent = "Click Accept All Suggested Fixes or finish each row above, then download.";
         }
       }
 
